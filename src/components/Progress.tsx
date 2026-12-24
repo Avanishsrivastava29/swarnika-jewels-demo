@@ -48,7 +48,15 @@ export function ProgressRing({
 }
 
 /** Thin horizontal progress bar */
-export function ProgressBar({ progress, color = colors.accent, height = 8 }: { progress: number; color?: string; height?: number }) {
+export function ProgressBar({
+  progress,
+  color = colors.accent,
+  height = 8,
+}: {
+  progress: number;
+  color?: string;
+  height?: number;
+}) {
   const pct = Math.max(0, Math.min(1, progress)) * 100;
   return (
     <View style={[styles.track, { height, borderRadius: height / 2 }]}>

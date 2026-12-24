@@ -17,7 +17,8 @@ export function AppText({ variant = 'body', color, align, style, maxFontSizeMult
     <Text
       {...rest}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
-      style={[type[variant], color ? { color } : null, align ? { textAlign: align } : null, style]}
+      // `color` and `align` are applied last, so they win over anything in `style`
+      style={[type[variant], style, color ? { color } : null, align ? { textAlign: align } : null]}
     />
   );
 }

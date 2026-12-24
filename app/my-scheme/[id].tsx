@@ -10,8 +10,9 @@ import { EmptyState } from '@/components/Illustrations';
 import { Note } from '@/components/Misc';
 import { ProgressRing } from '@/components/Progress';
 import { Divider, KeyValue, SectionHeader } from '@/components/Rows';
+import { LoginGate } from '@/components/LoginGate';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
 import { bonusExample } from '@/lib/calculations';
 import { formatDate, formatDayMonth, relativeDay, todayKey } from '@/lib/dates';
 import { formatGrams, formatINR, formatRate } from '@/lib/format';
@@ -25,7 +26,15 @@ const STATUS: Record<InstalmentStatus, { label: string; tone: PillTone }> = {
   upcoming: { label: 'Upcoming', tone: 'neutral' },
 };
 
-export default function MyScheme() {
+export default function MySchemeScreen() {
+  return (
+    <LoginGate title="My plan">
+      <MyScheme />
+    </LoginGate>
+  );
+}
+
+function MyScheme() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const view = useEnrolment(id);
   const rates = useRates();
@@ -34,7 +43,13 @@ export default function MyScheme() {
   if (!view) {
     return (
       <Screen>
-        <EmptyState icon="wallet-outline" title="Scheme not found" body="This scheme account is not available." action="See schemes" onAction={() => router.navigate('/schemes')} />
+        <EmptyState
+          icon="wallet-outline"
+          title="Scheme not found"
+          body="This scheme account is not available."
+          action="See schemes"
+          onAction={() => router.navigate('/schemes')}
+        />
       </Screen>
     );
   }
@@ -43,9 +58,11 @@ export default function MyScheme() {
   const pay = () => router.push({ pathname: '/pay', params: { enrolmentId: enrolment.id } });
 
   return (
-    <Screen footer={next ? <Button title={`Pay ${formatINR(next.amount)} now`} icon="arrow-forward-circle-outline" onPress={pay} /> : undefined}>
-      <Stack.Screen options={{ title: scheme.name }} />
-
+    <Screen
+      title={scheme.name}
+      subtitle={`Account ${enrolment.accountNo}`}
+      footer={next ? <Button title={`Pay ${formatINR(next.amount)} now`} onPress={pay} /> : undefined}
+    >
       <Card accentTop>
         <View style={styles.top}>
           <ProgressRing progress={totals.paidCount / instalments} size={132} strokeWidth={12}>
@@ -73,9 +90,18 @@ export default function MyScheme() {
 
         <Divider />
         <View style={styles.valueRow}>
-          <KeyValue label="Current value" hint={`At today’s 22K rate of ${formatRate(rates.today['22K'])}`} value={formatINR(totals.currentValue)} emphasis />
+          <KeyValue
+            label="Current value"
+            hint={`At today’s 22K rate of ${formatRate(rates.today['22K'])}`}
+            value={formatINR(totals.currentValue)}
+            emphasis
+          />
           {scheme.id === 'bonus-plus' ? (
-            <KeyValue label="Bonus at maturity" value={formatINR(bonusExample(enrolment.monthlyAmount, instalments).bonus)} valueColor={colors.success} />
+            <KeyValue
+              label="Bonus at maturity"
+              value={formatINR(bonusExample(enrolment.monthlyAmount, instalments).bonus)}
+              valueColor={colors.success}
+            />
           ) : null}
         </View>
       </Card>
@@ -186,8 +212,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...hardEdge,
     minHeight: 64,
   },
   itemDue: { borderColor: colors.warning, backgroundColor: colors.warningSoft },
@@ -196,8 +221,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    ...hardEdge,
     alignItems: 'center',
     justifyContent: 'center',
   },

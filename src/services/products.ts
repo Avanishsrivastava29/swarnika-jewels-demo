@@ -44,11 +44,7 @@ function usePricedCatalogue(): PricedProduct[] {
 }
 
 /** Search, filter and sort the catalogue */
-export function useProducts(filter: {
-  query: string;
-  category: ProductCategory | 'All';
-  sort: SortOption;
-}): PricedProduct[] {
+export function useProducts(filter: { query: string; category: ProductCategory | 'All'; sort: SortOption }): PricedProduct[] {
   const catalogue = usePricedCatalogue();
   return useMemo(() => {
     const q = filter.query.trim().toLowerCase();
@@ -87,7 +83,10 @@ export function getProductName(id: string | undefined): string | undefined {
 export function useWishlist(): PricedProduct[] {
   const ids = useAppStore((s) => s.wishlist);
   const catalogue = usePricedCatalogue();
-  return useMemo(() => ids.map((id) => catalogue.find((p) => p.id === id)).filter((p): p is PricedProduct => !!p), [ids, catalogue]);
+  return useMemo(
+    () => ids.map((id) => catalogue.find((p) => p.id === id)).filter((p): p is PricedProduct => !!p),
+    [ids, catalogue],
+  );
 }
 
 export function useIsWishlisted(id: string): boolean {
@@ -98,4 +97,30 @@ export function toggleWishlist(id: string): void {
   useAppStore.setState((s) => ({
     wishlist: s.wishlist.includes(id) ? s.wishlist.filter((w) => w !== id) : [...s.wishlist, id],
   }));
+}
+
+/** The designs of one category, cheapest first: the slides of its story on Home */
+export function useCollection(category: ProductCategory): PricedProduct[] {
+  const catalogue = usePricedCatalogue();
+  return useMemo(
+    () => catalogue.filter((p) => p.category === category).sort((a, b) => a.price.total - b.price.total),
+    [catalogue, category],
+  );
+}
+
+/** Lowest price in each category at today's rate, for "Starting at" lines */
+export function useStartingPrices(): Record<ProductCategory, number> {
+  const catalogue = usePricedCatalogue();
+  return useMemo(() => {
+    const out = {} as Record<ProductCategory, number>;
+    for (const p of catalogue) {
+      const current = out[p.category];
+      if (current === undefined || p.price.total < current) out[p.category] = p.price.total;
+    }
+    return out;
+  }, [catalogue]);
+}
+
+export function isProductCategory(value: string | undefined): value is ProductCategory {
+  return !!value && (PRODUCT_CATEGORIES as string[]).includes(value);
 }

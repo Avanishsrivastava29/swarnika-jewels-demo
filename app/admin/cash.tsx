@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/Illustrations';
 import { Note } from '@/components/Misc';
 import { KeyValue } from '@/components/Rows';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
 import { formatDate } from '@/lib/dates';
 import { formatGrams, formatINR, formatRate, ordinal } from '@/lib/format';
 import type { Transaction } from '@/lib/types';
@@ -67,7 +67,7 @@ export default function AdminCash() {
 
   if (!selected) {
     return (
-      <Screen>
+      <Screen title="Cash payment">
         <EmptyState
           icon="checkmark-done-outline"
           title="Nothing due"
@@ -93,7 +93,10 @@ export default function AdminCash() {
   };
 
   return (
-    <Screen footer={<Button title={`Record ${formatINR(quote.amount)} cash`} icon="cash-outline" onPress={record} loading={saving} />}>
+    <Screen
+      title="Cash payment"
+      footer={<Button title={`Record ${formatINR(quote.amount)} cash`} icon="cash-outline" onPress={record} loading={saving} />}
+    >
       <AppText variant="subheading">Customer</AppText>
       <AppText variant="body" style={styles.gapBottom}>
         {profile.name}, {profile.city}
@@ -161,8 +164,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     minHeight: 64,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...hardEdge,
     backgroundColor: colors.surface,
   },
   optionSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },

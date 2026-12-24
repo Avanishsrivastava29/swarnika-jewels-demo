@@ -55,7 +55,12 @@ function useAdminAccounts(): AdminAccount[] {
         monthlyAmount: e.monthlyAmount,
         paidCount: view.totals.paidCount,
         instalments: SCHEME_INSTALMENTS,
-        overdue: overdueInstalments({ startDay: e.startDay, paidCount: view.totals.paidCount, instalments: SCHEME_INSTALMENTS, today }),
+        overdue: overdueInstalments({
+          startDay: e.startDay,
+          paidCount: view.totals.paidCount,
+          instalments: SCHEME_INSTALMENTS,
+          today,
+        }),
         nextDueDay: view.next?.dueDay,
         isMatured: view.isMatured,
         isDemoCustomer: true,
@@ -101,7 +106,7 @@ export function useAdminCustomers(): AdminCustomerRow[] {
     () =>
       [...accounts].sort((a, b) => {
         if (a.isDemoCustomer !== b.isDemoCustomer) return a.isDemoCustomer ? -1 : 1;
-        if ((a.overdue > 0) !== (b.overdue > 0)) return a.overdue > 0 ? -1 : 1;
+        if (a.overdue > 0 !== b.overdue > 0) return a.overdue > 0 ? -1 : 1;
         return a.name.localeCompare(b.name);
       }),
     [accounts],

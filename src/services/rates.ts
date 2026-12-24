@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react';
 
-import { RATE_HISTORY_30D } from '@/data/rates';
+import { RATE_HISTORY_1Y } from '@/data/rates';
 import { demoConfig } from '@/config/demo';
 import { deriveRatesFrom22k, rateChange } from '@/lib/calculations';
 import { addDays, toDayKey } from '@/lib/dates';
@@ -43,17 +43,28 @@ export function getTodayRate(purity: Purity): number {
   return useAppStore.getState().rates.today[purity];
 }
 
-/** 30 days of history ending today. The last point always shows today's live rate. */
-export function useRateHistory(purity: GoldPurity): RatePoint[] {
+export type RateRange = '1W' | '1M' | '3M' | '6M' | '1Y';
+
+export const RATE_RANGES: { value: RateRange; label: string; days: number }[] = [
+  { value: '1W', label: '1W', days: 7 },
+  { value: '1M', label: '1M', days: 30 },
+  { value: '3M', label: '3M', days: 91 },
+  { value: '6M', label: '6M', days: 182 },
+  { value: '1Y', label: '1Y', days: 365 },
+];
+
+/** History ending today for the chosen range, oldest first. The last point is today's live rate. */
+export function useRateHistory(purity: GoldPurity, range: RateRange = '1M'): RatePoint[] {
   const todayRate = useAppStore((s) => s.rates.today[purity]);
   return useMemo(() => {
-    const series = RATE_HISTORY_30D[purity];
+    const days = RATE_RANGES.find((r) => r.value === range)?.days ?? 30;
+    const series = RATE_HISTORY_1Y[purity].slice(-days);
     const now = new Date();
     return series.map((rate, index) => ({
       day: toDayKey(addDays(now, index - (series.length - 1))),
       rate: index === series.length - 1 ? todayRate : rate,
     }));
-  }, [purity, todayRate]);
+  }, [purity, range, todayRate]);
 }
 
 /** Suggested 24K and 18K rates from a 22K rate, rounded to ₹5 */

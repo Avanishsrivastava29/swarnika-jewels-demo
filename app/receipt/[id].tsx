@@ -9,6 +9,7 @@ import { Card } from '@/components/Card';
 import { showMessage } from '@/components/dialogs';
 import { EmptyState } from '@/components/Illustrations';
 import { Divider, KeyValue } from '@/components/Rows';
+import { LoginGate } from '@/components/LoginGate';
 import { Screen } from '@/components/Screen';
 import { brand } from '@/config/brand';
 import { colors, space } from '@/config/theme';
@@ -16,14 +17,28 @@ import { formatDateTime } from '@/lib/dates';
 import { formatGrams, formatINR, formatMobile, formatRate } from '@/lib/format';
 import { methodLabel, receiptShareText, useReceipt } from '@/services/payments';
 
-export default function Receipt() {
+export default function ReceiptScreen() {
+  return (
+    <LoginGate title="Receipt">
+      <Receipt />
+    </LoginGate>
+  );
+}
+
+function Receipt() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const receipt = useReceipt(id);
 
   if (!receipt) {
     return (
       <Screen>
-        <EmptyState icon="receipt-outline" title="Receipt not found" body="This receipt is not available." action="Open passbook" onAction={() => router.navigate('/passbook')} />
+        <EmptyState
+          icon="receipt-outline"
+          title="Receipt not found"
+          body="This receipt is not available."
+          action="Open passbook"
+          onAction={() => router.navigate('/passbook')}
+        />
       </Screen>
     );
   }
@@ -39,7 +54,7 @@ export default function Receipt() {
   };
 
   return (
-    <Screen footer={<Button title="Share receipt" icon="share-outline" onPress={share} />}>
+    <Screen title="Receipt" footer={<Button title="Share receipt" icon="share-outline" onPress={share} />}>
       <Stack.Screen options={{ headerRight: () => <DemoBadge /> }} />
       <Card accentTop>
         <View style={styles.head}>

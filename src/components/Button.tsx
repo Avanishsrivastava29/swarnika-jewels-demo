@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type Vi
 import { colors, fonts, radius, space, tapTarget } from '@/config/theme';
 
 import { AppText } from './AppText';
+import { Raised } from './Raised';
 
 type Variant = 'primary' | 'secondary' | 'light' | 'ghost' | 'danger';
 
@@ -15,19 +16,23 @@ type Props = {
   icon?: ComponentProps<typeof Ionicons>['name'];
   loading?: boolean;
   disabled?: boolean;
+  /** Smaller button, e.g. "Join Plan" on cards and in headers */
   compact?: boolean;
+  /** Even smaller, for headers and dense cards */
+  small?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
 };
 
-const palette: Record<Variant, { bg: string; fg: string; border: string; pressed: string }> = {
-  primary: { bg: colors.primary, fg: colors.textOnPrimary, border: colors.primary, pressed: colors.primaryPressed },
-  secondary: { bg: colors.surface, fg: colors.primary, border: colors.primary, pressed: colors.primarySoft },
-  light: { bg: colors.background, fg: colors.primary, border: colors.background, pressed: colors.accentSoft },
-  ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent', pressed: colors.primarySoft },
-  danger: { bg: colors.surface, fg: colors.danger, border: colors.danger, pressed: colors.dangerSoft },
+const palette: Record<Variant, { bg: string; fg: string; border: string; shadow: boolean }> = {
+  primary: { bg: colors.primary, fg: colors.textOnPrimary, border: colors.ink, shadow: true },
+  secondary: { bg: colors.surface, fg: colors.text, border: colors.ink, shadow: true },
+  light: { bg: colors.surface, fg: colors.primary, border: colors.ink, shadow: true },
+  ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent', shadow: false },
+  danger: { bg: colors.surface, fg: colors.danger, border: colors.danger, shadow: false },
 };
 
+/** Crimson button with a black outline and hard shadow; secondary is white */
 export function Button({
   title,
   onPress,
@@ -36,11 +41,15 @@ export function Button({
   loading = false,
   disabled = false,
   compact = false,
+  small = false,
   style,
   accessibilityHint,
 }: Props) {
   const p = palette[variant];
   const inactive = disabled || loading;
+  const bg = variant === 'primary' && inactive && !loading ? colors.primaryDisabled : p.bg;
+  const size = small ? styles.small : compact ? styles.compact : styles.regular;
+  const iconSize = small ? 15 : compact ? 17 : 20;
   return (
     <Pressable
       accessibilityRole="button"
@@ -49,44 +58,46 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        compact ? styles.compact : styles.regular,
-        { backgroundColor: pressed ? p.pressed : p.bg, borderColor: p.border },
-        inactive && !loading ? styles.disabled : null,
-        style,
-      ]}
+      style={style}
     >
-      {loading ? (
-        <ActivityIndicator color={p.fg} />
-      ) : (
-        <View style={styles.row}>
-          {icon ? <Ionicons name={icon} size={compact ? 18 : 20} color={p.fg} /> : null}
-          <AppText
-            variant="bodyStrong"
-            color={p.fg}
-            align="center"
-            style={[styles.label, compact ? styles.labelCompact : null]}
-          >
-            {title}
-          </AppText>
-        </View>
+      {({ pressed }) => (
+        <Raised
+          radius={small ? radius.sm + 2 : radius.md}
+          background={bg}
+          borderColor={inactive && variant === 'primary' && !loading ? colors.primaryDisabled : p.border}
+          offset={p.shadow ? (small ? 2.5 : undefined) : 0}
+          pressed={pressed}
+          contentStyle={[styles.box, size, !p.shadow && pressed ? styles.flatPressed : null]}
+        >
+          {loading ? (
+            <ActivityIndicator color={p.fg} />
+          ) : (
+            <View style={styles.row}>
+              {icon ? <Ionicons name={icon} size={iconSize} color={p.fg} /> : null}
+              <AppText
+                color={p.fg}
+                align="center"
+                numberOfLines={2}
+                style={[styles.label, compact ? styles.labelCompact : null, small ? styles.labelSmall : null]}
+              >
+                {title}
+              </AppText>
+            </View>
+          )}
+        </Raised>
       )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  regular: { minHeight: tapTarget + 4, paddingHorizontal: space.xl, paddingVertical: space.md },
-  compact: { minHeight: 46, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  disabled: { opacity: 0.45 },
+  box: { alignItems: 'center', justifyContent: 'center' },
+  regular: { minHeight: tapTarget, paddingHorizontal: space.xl, paddingVertical: space.sm },
+  compact: { minHeight: 42, paddingHorizontal: space.lg, paddingVertical: 6 },
+  small: { minHeight: 34, paddingHorizontal: space.md, paddingVertical: 4 },
+  flatPressed: { backgroundColor: colors.primarySoft },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexShrink: 1 },
-  label: { fontFamily: fonts.semibold, fontSize: 18, flexShrink: 1 },
-  labelCompact: { fontSize: 16 },
+  label: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, flexShrink: 1 },
+  labelCompact: { fontSize: 15, lineHeight: 20 },
+  labelSmall: { fontSize: 13, lineHeight: 17 },
 });

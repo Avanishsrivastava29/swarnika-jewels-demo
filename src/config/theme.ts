@@ -2,18 +2,21 @@ import { brand } from './brand';
 
 /**
  * Design tokens. Colours come from brand.ts, so rebranding there restyles the app.
- * Sizes are generous on purpose: many customers are older.
+ * Look: white pages, black-outlined cards and buttons with a hard offset shadow, crimson actions.
+ * Sizes stay generous: many customers are older.
  */
 export const colors = brand.colors;
 
 /** Font family names, as registered in app/_layout.tsx */
 export const fonts = {
-  heading: 'CormorantGaramond_700Bold',
-  headingSemi: 'CormorantGaramond_600SemiBold',
-  body: 'Mukta_400Regular',
-  medium: 'Mukta_500Medium',
-  semibold: 'Mukta_600SemiBold',
-  bold: 'Mukta_700Bold',
+  /** Serif, for plan names and display text */
+  serif: 'CormorantGaramond_700Bold',
+  serifSemi: 'CormorantGaramond_600SemiBold',
+  body: 'Roboto_400Regular',
+  medium: 'Roboto_500Medium',
+  semibold: 'Roboto_600SemiBold',
+  bold: 'Roboto_700Bold',
+  boldItalic: 'Roboto_700Bold_Italic',
 } as const;
 
 export const space = {
@@ -29,26 +32,47 @@ export const space = {
 export const radius = {
   sm: 8,
   md: 12,
-  lg: 16,
+  lg: 14,
+  xl: 20,
   pill: 999,
 } as const;
 
-/** Minimum height for anything tappable */
-export const tapTarget = 52;
+/** Offset of the hard black shadow under cards, buttons and inputs */
+export const shadowOffset = 3;
+/** Outline width of cards, buttons and inputs */
+export const outline = 1.5;
 
-/** Text styles. Headings use the serif, everything else the sans-serif. */
+/** Minimum height for anything tappable */
+export const tapTarget = 50;
+
+/** Text styles. Titles and text use the sans-serif; plan names use the serif. */
 export const type = {
-  display: { fontFamily: fonts.heading, fontSize: 34, lineHeight: 40, color: colors.text },
-  title: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 34, color: colors.text },
-  heading: { fontFamily: fonts.heading, fontSize: 23, lineHeight: 29, color: colors.text },
-  subheading: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, color: colors.text },
-  body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 25, color: colors.text },
-  bodyStrong: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 25, color: colors.text },
-  small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.textMuted },
-  smallStrong: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21, color: colors.text },
-  label: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, color: colors.textMuted },
-  number: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, color: colors.text },
-  numberSmall: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 25, color: colors.text },
+  /** Plan name on its detail page, e.g. SWARNA MONTHLY */
+  display: { fontFamily: fonts.serifSemi, fontSize: 36, lineHeight: 42, color: colors.text },
+  /** Big page title, e.g. "Our Plans" */
+  title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, color: colors.text },
+  heading: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 25, color: colors.text },
+  subheading: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 23, color: colors.text },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.text },
+  bodyStrong: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 23, color: colors.text },
+  small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  smallStrong: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.text },
+  label: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  number: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, color: colors.text },
+  numberSmall: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.text },
+  /** Plan names on cards and the Schemes banner */
+  serif: { fontFamily: fonts.serifSemi, fontSize: 28, lineHeight: 34, color: colors.text },
 } as const;
 
 export type TypeVariant = keyof typeof type;
+
+/**
+ * Black outline with thicker right and bottom edges: a light stand-in for the hard shadow,
+ * for simple boxes (time slots, list items) that do not use <Raised>.
+ */
+export const hardEdge = {
+  borderWidth: outline,
+  borderRightWidth: 3,
+  borderBottomWidth: 3,
+  borderColor: colors.ink,
+} as const;

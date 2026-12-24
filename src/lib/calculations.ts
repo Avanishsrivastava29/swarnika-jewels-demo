@@ -168,12 +168,7 @@ export function buildSchedule(input: {
 }
 
 /** Number of unpaid instalments whose due day is before today */
-export function overdueInstalments(input: {
-  startDay: string;
-  paidCount: number;
-  instalments: number;
-  today: string;
-}): number {
+export function overdueInstalments(input: { startDay: string; paidCount: number; instalments: number; today: string }): number {
   let count = 0;
   for (let no = input.paidCount + 1; no <= input.instalments; no += 1) {
     if (instalmentDueDay(input.startDay, no) < input.today) count += 1;

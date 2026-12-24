@@ -1,22 +1,27 @@
-import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
-import { TextField } from '@/components/Inputs';
-import { Note } from '@/components/Misc';
+import { FieldLabel, TextField } from '@/components/Inputs';
+import { finishLogin } from '@/components/navigation';
 import { Screen } from '@/components/Screen';
 import { colors, space } from '@/config/theme';
-import { AuthError, completeProfile } from '@/services/auth';
+import type { Gender } from '@/lib/types';
+import { formatDobInput } from '@/lib/validation';
+import { AuthError, completeProfile, GENDERS } from '@/services/auth';
 import { CITY_SUGGESTIONS, useProfile } from '@/services/profile';
 
-/** Asked once, after the first login */
+/** "Complete Your Profile": asked once, after the first login */
 export default function Setup() {
+  const { next } = useLocalSearchParams<{ next?: string }>();
   const profile = useProfile();
   const [name, setName] = useState(profile.name);
+  const [dob, setDob] = useState(profile.dob);
+  const [gender, setGender] = useState<Gender>(profile.gender);
   const [city, setCity] = useState(profile.city);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -25,8 +30,8 @@ export default function Setup() {
     setError(null);
     setSaving(true);
     try {
-      await completeProfile({ name, city });
-      router.replace('/home');
+      await completeProfile({ name, dob, gender, city });
+      finishLogin(next);
     } catch (e) {
       setError(e instanceof AuthError ? e.message : 'Could not save. Please try again.');
     } finally {
@@ -35,50 +40,61 @@ export default function Setup() {
   };
 
   return (
-    <Screen edges={['top', 'bottom', 'left', 'right']} footer={<Button title="Continue" onPress={save} loading={saving} />}>
-      <View style={styles.head}>
-        <BrandLogo size={52} />
-        <AppText variant="title" accessibilityRole="header">
-          Welcome! Tell us about you
-        </AppText>
-        <AppText variant="body" color={colors.textMuted}>
-          We use your name on receipts and your city to show the nearest showroom.
-        </AppText>
-      </View>
-
-      <View style={styles.form}>
-        <TextField
-          label="Full name"
-          value={name}
-          onChangeText={setName}
-          autoCapitalize="words"
-          textContentType="name"
-          autoComplete="name"
-          placeholder="e.g. Priya Sharma"
-        />
-        <TextField
-          label="City"
-          value={city}
-          onChangeText={setCity}
-          autoCapitalize="words"
-          placeholder="e.g. Lucknow"
-          error={error}
-        />
-        <View style={styles.chips}>
-          {CITY_SUGGESTIONS.map((c) => (
-            <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} icon="location-outline" />
-          ))}
+    <>
+      <Stack.Screen options={{ headerBackVisible: false, gestureEnabled: false }} />
+      <Screen
+        title={'Complete\nYour Profile'}
+        titleRight={
+          <View style={styles.avatar}>
+            <Ionicons name="person-circle-outline" size={42} color={colors.primary} />
+          </View>
+        }
+        footer={<Button title="Next" onPress={save} loading={saving} />}
+      >
+        <View style={styles.form}>
+          <TextField
+            label="Customer Name"
+            required
+            value={name}
+            onChangeText={setName}
+            autoCapitalize="words"
+            textContentType="name"
+            autoComplete="name"
+            placeholder="e.g. Priya Sharma"
+          />
+          <TextField
+            label="DOB"
+            required
+            value={dob}
+            onChangeText={(t) => setDob(formatDobInput(t))}
+            keyboardType="number-pad"
+            placeholder="YYYY-MM-DD"
+            hint="You must be 18 or older."
+          />
+          <View style={styles.group}>
+            <FieldLabel label="Gender" />
+            <View style={styles.chips}>
+              {GENDERS.map((g) => (
+                <Chip key={g} label={g} selected={gender === g} onPress={() => setGender(g)} />
+              ))}
+            </View>
+          </View>
+          <TextField label="City" required value={city} onChangeText={setCity} autoCapitalize="words" error={error} />
+          <View style={styles.chips}>
+            {CITY_SUGGESTIONS.map((c) => (
+              <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} icon="location-outline" />
+            ))}
+          </View>
+          <AppText variant="small">We use your name on receipts and your city to suggest the nearest showroom.</AppText>
         </View>
-        <Note icon="flask-outline" tone="warning">
-          Demo: filled in with the sample customer. You can change it.
-        </Note>
-      </View>
-    </Screen>
+      </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  head: { gap: space.md, marginTop: space.lg, marginBottom: space.xxl },
-  form: { gap: space.lg },
+  avatar: { marginTop: space.xs },
+  form: { gap: space.xl },
+  group: { gap: space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { colors, space } from '@/config/theme';
 
+import { TabHeader } from './Misc';
+
 type Props = {
   children: ReactNode;
+  /** Big bold title at the top of the content, e.g. "Our Plans" */
+  title?: string;
+  subtitle?: string;
+  /** Shown to the right of the title (a city chip, an avatar) */
+  titleRight?: ReactNode;
   /** Sticky area at the bottom, usually the main button */
   footer?: ReactNode;
   scroll?: boolean;
@@ -25,22 +25,49 @@ type Props = {
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
   background?: string;
+  /** Soft pink-peach wash behind the content (Profile and Customer care) */
+  wash?: boolean;
 };
+
+/** Soft vertical gradient used behind the Profile and Customer care tabs */
+export function Wash() {
+  const stops = colors.wash;
+  return (
+    <View style={styles.wash}>
+      <Svg width="100%" height="100%" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id="wash" x1="0" y1="0" x2="0.35" y2="1">
+            {stops.map((c, i) => (
+              <Stop key={c + i} offset={i / (stops.length - 1)} stopColor={c} />
+            ))}
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#wash)" />
+      </Svg>
+    </View>
+  );
+}
 
 export function Screen({
   children,
+  title,
+  subtitle,
+  titleRight,
   footer,
   scroll = true,
   padded = true,
   edges = ['bottom', 'left', 'right'],
   contentStyle,
   background = colors.background,
+  wash = false,
 }: Props) {
   const bodyEdges = footer ? edges.filter((e) => e !== 'bottom') : edges;
   // Screens without the top edge sit under a stack header, so the keyboard offset includes it.
   const keyboardOffset = edges.includes('top') ? 0 : 96;
+  const heading = title ? <TabHeader title={title} subtitle={subtitle} right={titleRight} /> : null;
   return (
     <SafeAreaView edges={bodyEdges} style={[styles.root, { backgroundColor: background }]}>
+      {wash ? <Wash /> : null}
       <KeyboardAvoidingView
         style={styles.root}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -53,13 +80,17 @@ export function Screen({
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
+            {heading}
             {children}
           </ScrollView>
         ) : (
-          <View style={[styles.root, padded ? styles.padded : null, contentStyle]}>{children}</View>
+          <View style={[styles.root, padded ? styles.padded : null, contentStyle]}>
+            {heading}
+            {children}
+          </View>
         )}
         {footer ? (
-          <SafeAreaView edges={['bottom']} style={styles.footer}>
+          <SafeAreaView edges={['bottom']} style={[styles.footer, wash ? styles.footerClear : null]}>
             {footer}
           </SafeAreaView>
         ) : null}
@@ -71,14 +102,14 @@ export function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   grow: { flexGrow: 1 },
-  padded: { padding: space.lg, paddingBottom: space.xxxl },
+  padded: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxxl },
+  wash: { ...StyleSheet.absoluteFill },
   footer: {
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xl,
     paddingTop: space.md,
     paddingBottom: space.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
     backgroundColor: colors.background,
-    gap: space.sm,
+    gap: space.md,
   },
+  footerClear: { backgroundColor: 'transparent' },
 });

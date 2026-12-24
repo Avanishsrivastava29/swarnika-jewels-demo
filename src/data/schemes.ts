@@ -13,6 +13,13 @@ export const SCHEMES: Scheme[] = [
     durationMonths: 11,
     durationLabel: '11 months',
     benefit: 'No making charge up to 12% on the grams saved',
+    cardLine: 'No making charge plan\n(11 instalments)',
+    features: [
+      { icon: 'making', label: 'No making charge up to 12%' },
+      { icon: 'lock', label: 'Rate locked each month' },
+      { icon: 'hallmark', label: 'HUID hallmarked' },
+    ],
+    appearance: { background: '#4A2416', art: 'Earrings', artVariant: 1 },
     summary:
       'Pay a fixed amount every month for 11 months. Each payment buys gold at that day’s 22K rate, so your savings are kept in grams.',
     howItWorks: [
@@ -34,7 +41,7 @@ export const SCHEMES: Scheme[] = [
       'Savings can be used only to buy jewellery, not taken as cash.',
       'If an instalment is more than 30 days late, the waiver applies only to the grams saved until then.',
       'GST is charged on the final jewellery bill as per law.',
-      'PAN-based KYC is required to join.',
+      'One identity document (Aadhaar, Voter ID, passport or driving licence) is needed to join.',
     ],
   },
   {
@@ -48,8 +55,14 @@ export const SCHEMES: Scheme[] = [
     durationMonths: 11,
     durationLabel: '11 months',
     benefit: 'Bonus of 50% of one instalment at maturity',
-    summary:
-      'Pay every month for 11 months. At maturity we add a bonus worth half of one instalment to what you have saved.',
+    cardLine: 'Bonus at maturity\n(11 instalments)',
+    features: [
+      { icon: 'bonus', label: '50% instalment bonus' },
+      { icon: 'lock', label: 'Rate locked each month' },
+      { icon: 'hallmark', label: 'HUID hallmarked' },
+    ],
+    appearance: { background: '#4A1430', art: 'Necklaces', artVariant: 2 },
+    summary: 'Pay every month for 11 months. At maturity we add a bonus worth half of one instalment to what you have saved.',
     howItWorks: [
       'Choose a monthly amount between ₹2,000 and ₹25,000.',
       'Each instalment is turned into grams at that day’s 22K rate.',
@@ -66,7 +79,7 @@ export const SCHEMES: Scheme[] = [
       'The bonus is adjusted in the jewellery bill and cannot be taken as cash.',
       'Grams are calculated at the 22K rate on the payment date and rounded down to 3 decimals.',
       'GST is charged on the final jewellery bill as per law.',
-      'PAN-based KYC is required to join.',
+      'One identity document (Aadhaar, Voter ID, passport or driving licence) is needed to join.',
     ],
   },
   {
@@ -80,6 +93,13 @@ export const SCHEMES: Scheme[] = [
     durationMonths: 3,
     durationLabel: '3 months',
     benefit: 'Pay the lower of the booked rate and the purchase-day rate',
+    cardLine: 'Lock today’s rate\n(10% advance)',
+    features: [
+      { icon: 'lock', label: 'Today’s rate locked' },
+      { icon: 'calendar', label: 'Buy within 3 months' },
+      { icon: 'hallmark', label: 'HUID hallmarked' },
+    ],
+    appearance: { background: '#5A0F1F', art: 'Bangles', artVariant: 0 },
     summary:
       'Planning a purchase in the next 3 months? Book gold at today’s rate with a 10% advance and stay protected if prices rise.',
     howItWorks: [

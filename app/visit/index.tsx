@@ -9,8 +9,10 @@ import { showMessage } from '@/components/dialogs';
 import { TextField } from '@/components/Inputs';
 import { Note } from '@/components/Misc';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
+import { useIsLoggedIn } from '@/services/auth';
 import { getProductName } from '@/services/products';
+import { digitsOnly } from '@/lib/validation';
 import { BookingError, bookVisit, getVisitDays, useNearestStore, useSlots, useStoreLocations } from '@/services/visits';
 
 export default function BookVisit() {
@@ -22,7 +24,10 @@ export default function BookVisit() {
   const [day, setDay] = useState(days[0]?.key ?? '');
   const [slot, setSlot] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [guestName, setGuestName] = useState('');
+  const [guestMobile, setGuestMobile] = useState('');
   const [saving, setSaving] = useState(false);
+  const loggedIn = useIsLoggedIn();
   const slots = useSlots(storeId, day);
   const productName = getProductName(params.productId);
 
@@ -33,7 +38,14 @@ export default function BookVisit() {
     if (!slot) return;
     setSaving(true);
     try {
-      const booking = await bookVisit({ storeId, day, slot, productId: params.productId, note });
+      const booking = await bookVisit({
+        storeId,
+        day,
+        slot,
+        productId: params.productId,
+        note,
+        guest: loggedIn ? undefined : { name: guestName, mobile: guestMobile },
+      });
       router.replace({ pathname: '/visit/[id]', params: { id: booking.id } });
     } catch (e) {
       showMessage('Could not book', e instanceof BookingError ? e.message : 'Please try again.');
@@ -44,7 +56,16 @@ export default function BookVisit() {
 
   return (
     <Screen
-      footer={<Button title={slot ? `Confirm visit at ${slot}` : 'Choose a time'} onPress={confirm} disabled={!slot} loading={saving} icon="checkmark-circle-outline" />}
+      title="Book a store visit"
+      footer={
+        <Button
+          title={slot ? `Confirm visit at ${slot}` : 'Choose a time'}
+          onPress={confirm}
+          disabled={!slot}
+          loading={saving}
+          icon="checkmark-circle-outline"
+        />
+      }
     >
       {productName ? (
         <View style={styles.product}>
@@ -77,7 +98,11 @@ export default function BookVisit() {
                 <AppText variant="small">{s.address}</AppText>
                 <AppText variant="small">{s.hours}</AppText>
               </View>
-              <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={24} color={selected ? colors.primary : colors.textMuted} />
+              <Ionicons
+                name={selected ? 'radio-button-on' : 'radio-button-off'}
+                size={24}
+                color={selected ? colors.primary : colors.textMuted}
+              />
             </Pressable>
           );
         })}
@@ -126,7 +151,11 @@ export default function BookVisit() {
               onPress={() => setSlot(s.slot)}
               style={[styles.slot, selected ? styles.slotOn : null, disabled ? styles.slotOff : null]}
             >
-              <AppText variant="bodyStrong" color={selected ? colors.textOnPrimary : disabled ? colors.textMuted : colors.text} align="center">
+              <AppText
+                variant="bodyStrong"
+                color={selected ? colors.textOnPrimary : disabled ? colors.textMuted : colors.text}
+                align="center"
+              >
                 {s.slot}
               </AppText>
               {disabled ? (
@@ -138,6 +167,30 @@ export default function BookVisit() {
           );
         })}
       </View>
+
+      {!loggedIn ? (
+        <View style={styles.guest}>
+          <AppText variant="heading">4. Your details</AppText>
+          <TextField
+            label="Your name"
+            required
+            value={guestName}
+            onChangeText={setGuestName}
+            autoCapitalize="words"
+            placeholder="Name for the booking"
+          />
+          <TextField
+            label="Mobile number"
+            required
+            prefix="+91"
+            value={guestMobile}
+            onChangeText={(t) => setGuestMobile(digitsOnly(t, 10))}
+            keyboardType="number-pad"
+            placeholder="98765 43210"
+            hint="The showroom calls this number if anything changes."
+          />
+        </View>
+      ) : null}
 
       <View style={styles.noteField}>
         <TextField
@@ -159,6 +212,7 @@ export default function BookVisit() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  guest: { gap: space.lg, marginTop: space.xl },
   product: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -176,19 +230,17 @@ const styles = StyleSheet.create({
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    ...hardEdge,
     backgroundColor: colors.surface,
   },
   storeOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  bleed: { marginHorizontal: -space.lg },
+  bleed: { marginHorizontal: -space.xl },
   days: { paddingHorizontal: space.lg, gap: space.sm },
   day: {
     width: 76,
     minHeight: 72,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    ...hardEdge,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -201,8 +253,7 @@ const styles = StyleSheet.create({
     flexBasis: '30%',
     minHeight: 56,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    ...hardEdge,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

@@ -8,6 +8,7 @@ import { DemoBadge } from '@/components/Badges';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/Illustrations';
+import { LoginGate } from '@/components/LoginGate';
 import { Note } from '@/components/Misc';
 import { Divider, KeyValue } from '@/components/Rows';
 import { Screen } from '@/components/Screen';
@@ -35,10 +36,20 @@ type Params = {
   amount?: string;
   nomineeName?: string;
   nomineeRelation?: string;
+  storeId?: string;
+  referralCode?: string;
 };
 
 /** Simulated payment: summary, method, 2-second processing, then success or failure. */
-export default function Pay() {
+export default function PayScreen() {
+  return (
+    <LoginGate title="Payment" body="Log in to pay your instalment.">
+      <Pay />
+    </LoginGate>
+  );
+}
+
+function Pay() {
   const params = useLocalSearchParams<Params>();
   const isJoin = params.mode === 'join';
   const existing = useEnrolment(isJoin ? undefined : params.enrolmentId);
@@ -71,7 +82,13 @@ export default function Pay() {
   if (!scheme || frozen.amount <= 0 || (!isJoin && !existing)) {
     return (
       <Screen>
-        <EmptyState icon="checkmark-done-outline" title="Nothing to pay" body="There is no instalment due on this account." action="Back to home" onAction={() => router.navigate('/home')} />
+        <EmptyState
+          icon="checkmark-done-outline"
+          title="Nothing to pay"
+          body="There is no instalment due on this account."
+          action="Back to home"
+          onAction={() => router.navigate('/home')}
+        />
       </Screen>
     );
   }
@@ -84,6 +101,8 @@ export default function Pay() {
           schemeId: scheme.id as SchemeId,
           amount: frozen.amount,
           nominee: { name: params.nomineeName ?? '', relation: params.nomineeRelation ?? '' },
+          storeId: params.storeId,
+          referralCode: params.referralCode,
           method,
           simulateFailure: failThisTime,
         });
@@ -102,7 +121,6 @@ export default function Pay() {
   const header = (
     <Stack.Screen
       options={{
-        title: phase === 'success' ? 'Payment successful' : phase === 'failed' ? 'Payment failed' : 'Payment',
         // No way back into a finished or running payment
         headerBackVisible: phase !== 'processing' && phase !== 'success',
         gestureEnabled: phase !== 'processing' && phase !== 'success',
@@ -131,9 +149,17 @@ export default function Pay() {
   if (phase === 'failed') {
     return (
       <Screen
+        title="Payment failed"
         footer={
           <>
-            <Button title="Try again" icon="refresh" onPress={() => { setSimulateFailure(false); void pay(false); }} />
+            <Button
+              title="Try again"
+              icon="refresh"
+              onPress={() => {
+                setSimulateFailure(false);
+                void pay(false);
+              }}
+            />
             <Button title="Choose another method" variant="secondary" onPress={() => setPhase('summary')} />
           </>
         }
@@ -190,7 +216,11 @@ export default function Pay() {
             </>
           ) : (
             <>
-              <Button title="View receipt" icon="receipt-outline" onPress={() => router.replace({ pathname: '/receipt/[id]', params: { id: t.id } })} />
+              <Button
+                title="View receipt"
+                icon="receipt-outline"
+                onPress={() => router.replace({ pathname: '/receipt/[id]', params: { id: t.id } })}
+              />
               <Button title="Done" variant="secondary" onPress={() => router.back()} />
             </>
           )
@@ -228,6 +258,7 @@ export default function Pay() {
   // Summary
   return (
     <Screen
+      title="Payment"
       footer={
         <>
           <Button title={`Pay ${formatINR(frozen.amount)}`} icon="lock-closed-outline" onPress={() => pay(simulateFailure)} />
@@ -273,7 +304,9 @@ export default function Pay() {
                 <AppText variant="bodyStrong">{m.label}</AppText>
                 <AppText variant="small">{m.detail}</AppText>
               </View>
-              <View style={[styles.radio, selected ? styles.radioOn : null]}>{selected ? <View style={styles.radioDot} /> : null}</View>
+              <View style={[styles.radio, selected ? styles.radioOn : null]}>
+                {selected ? <View style={styles.radioDot} /> : null}
+              </View>
             </Pressable>
           );
         })}
@@ -309,7 +342,7 @@ const styles = StyleSheet.create({
     padding: space.lg,
     borderRadius: radius.lg,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.ink,
     backgroundColor: colors.surface,
     minHeight: 72,
   },
@@ -318,7 +351,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },

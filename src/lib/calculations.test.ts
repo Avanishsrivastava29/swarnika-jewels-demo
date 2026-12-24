@@ -120,27 +120,43 @@ describe('priceBreakdown', () => {
   const gstPercent = 3;
 
   it('Lotus Band Ring: 22K, 3.2 g, 12% making, no stone', () => {
-    expect(
-      priceBreakdown({ netWeight: 3.2, ratePerGram: 12000, makingChargePct: 12, stoneCharge: 0, gstPercent }),
-    ).toEqual({ goldValue: 38400, makingCharge: 4608, stoneCharge: 0, gst: 1290, total: 44298 });
+    expect(priceBreakdown({ netWeight: 3.2, ratePerGram: 12000, makingChargePct: 12, stoneCharge: 0, gstPercent })).toEqual({
+      goldValue: 38400,
+      makingCharge: 4608,
+      stoneCharge: 0,
+      gst: 1290,
+      total: 44298,
+    });
   });
 
   it('Temple Bell Jhumka: 22K, 8.5 g, 16% making, ₹1,500 stone', () => {
-    expect(
-      priceBreakdown({ netWeight: 8.5, ratePerGram: 12000, makingChargePct: 16, stoneCharge: 1500, gstPercent }),
-    ).toEqual({ goldValue: 102000, makingCharge: 16320, stoneCharge: 1500, gst: 3595, total: 123415 });
+    expect(priceBreakdown({ netWeight: 8.5, ratePerGram: 12000, makingChargePct: 16, stoneCharge: 1500, gstPercent })).toEqual({
+      goldValue: 102000,
+      makingCharge: 16320,
+      stoneCharge: 1500,
+      gst: 3595,
+      total: 123415,
+    });
   });
 
   it('Everyday Rope Chain: 22K, 10 g, 9% making', () => {
-    expect(
-      priceBreakdown({ netWeight: 10, ratePerGram: 12000, makingChargePct: 9, stoneCharge: 0, gstPercent }),
-    ).toEqual({ goldValue: 120000, makingCharge: 10800, stoneCharge: 0, gst: 3924, total: 134724 });
+    expect(priceBreakdown({ netWeight: 10, ratePerGram: 12000, makingChargePct: 9, stoneCharge: 0, gstPercent })).toEqual({
+      goldValue: 120000,
+      makingCharge: 10800,
+      stoneCharge: 0,
+      gst: 3924,
+      total: 134724,
+    });
   });
 
   it('Lakshmi Coin: 24K, 5 g, 3% making', () => {
-    expect(
-      priceBreakdown({ netWeight: 5, ratePerGram: 13090, makingChargePct: 3, stoneCharge: 0, gstPercent }),
-    ).toEqual({ goldValue: 65450, makingCharge: 1964, stoneCharge: 0, gst: 2022, total: 69436 });
+    expect(priceBreakdown({ netWeight: 5, ratePerGram: 13090, makingChargePct: 3, stoneCharge: 0, gstPercent })).toEqual({
+      goldValue: 65450,
+      makingCharge: 1964,
+      stoneCharge: 0,
+      gst: 2022,
+      total: 69436,
+    });
   });
 
   it('the lines always add up to the total', () => {

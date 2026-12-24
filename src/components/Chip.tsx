@@ -5,6 +5,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { colors, radius, space } from '@/config/theme';
 
 import { AppText } from './AppText';
+import { Raised } from './Raised';
 
 type Props = {
   label: string;
@@ -12,9 +13,13 @@ type Props = {
   onPress: () => void;
   icon?: ComponentProps<typeof Ionicons>['name'];
   disabled?: boolean;
+  /** Colour when selected: crimson (choices) or black (filters) */
+  selectedTone?: 'primary' | 'dark';
 };
 
-export function Chip({ label, selected = false, onPress, icon, disabled = false }: Props) {
+/** Pill with an outline and a small hard shadow, grey until selected */
+export function Chip({ label, selected = false, onPress, icon, disabled = false, selectedTone = 'primary' }: Props) {
+  const selectedBg = selectedTone === 'dark' ? colors.ink : colors.primary;
   const fg = selected ? colors.textOnPrimary : colors.text;
   return (
     <Pressable
@@ -23,34 +28,35 @@ export function Chip({ label, selected = false, onPress, icon, disabled = false 
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.chip,
-        selected ? styles.selected : null,
-        pressed && !selected ? styles.pressed : null,
-        disabled ? styles.disabled : null,
-      ]}
+      style={disabled ? styles.disabled : null}
     >
-      {icon ? <Ionicons name={icon} size={17} color={selected ? colors.accentOnPrimary : colors.accent} /> : null}
-      <AppText variant="smallStrong" color={fg} numberOfLines={1}>
-        {label}
-      </AppText>
+      {({ pressed }) => (
+        <Raised
+          radius={radius.pill}
+          offset={2.5}
+          pressed={pressed}
+          background={selected ? selectedBg : colors.surfaceAlt}
+          contentStyle={styles.chip}
+        >
+          {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
+          <AppText variant="smallStrong" color={fg} numberOfLines={1} style={styles.label}>
+            {label}
+          </AppText>
+        </Raised>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
   },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pressed: { backgroundColor: colors.primarySoft },
+  label: { fontSize: 15 },
   disabled: { opacity: 0.4 },
 });

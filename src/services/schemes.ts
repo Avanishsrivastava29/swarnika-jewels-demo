@@ -130,7 +130,12 @@ export function useSchemeExample(schemeId: SchemeId, monthly = 5000): SchemeExam
   const rate22k = useAppStore((s) => s.rates.today['22K']);
   return useMemo((): SchemeExample => {
     if (schemeId === 'swarna-monthly') {
-      return { kind: 'swarna', monthly, rate22k, ...swarnaExample(monthly, rate22k, SCHEME_INSTALMENTS, SWARNA_MAKING_WAIVER_PCT) };
+      return {
+        kind: 'swarna',
+        monthly,
+        rate22k,
+        ...swarnaExample(monthly, rate22k, SCHEME_INSTALMENTS, SWARNA_MAKING_WAIVER_PCT),
+      };
     }
     if (schemeId === 'bonus-plus') {
       return { kind: 'bonus', monthly, ...bonusExample(monthly, SCHEME_INSTALMENTS) };
@@ -156,4 +161,24 @@ export function useSchemeExample(schemeId: SchemeId, monthly = 5000): SchemeExam
 /** Today's day key, for status text like "due in 5 days" */
 export function todayForSchemes(): string {
   return toDayKey(new Date());
+}
+
+export type PlanStatus = 'active' | 'matured' | 'lapsed' | 'closed';
+
+export const PLAN_FILTERS: { value: PlanStatus; label: string }[] = [
+  { value: 'active', label: 'Active' },
+  { value: 'matured', label: 'Matured' },
+  { value: 'lapsed', label: 'Lapsed' },
+  { value: 'closed', label: 'Closed' },
+];
+
+/**
+ * Status of a plan for the My Plans filter. Matured: all instalments paid.
+ * Lapsed: three or more instalments missed. Closed: redeemed at a showroom (not possible in the demo).
+ */
+export function planStatus(view: EnrolmentView, today: string): PlanStatus {
+  if (view.isMatured) return 'matured';
+  const missed = view.schedule.filter((r) => r.status !== 'paid' && r.dueDay < today).length;
+  if (missed >= 3) return 'lapsed';
+  return 'active';
 }

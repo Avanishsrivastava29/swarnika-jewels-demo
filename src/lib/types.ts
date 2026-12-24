@@ -30,6 +30,12 @@ export type Scheme = {
   durationMonths: number;
   durationLabel: string;
   benefit: string;
+  /** Short line on the plan card, e.g. "0% making charge (11 instalments)" */
+  cardLine: string;
+  /** Three highlights shown as icons on the plan page */
+  features: { icon: 'making' | 'buyback' | 'hallmark' | 'bonus' | 'lock' | 'calendar'; label: string }[];
+  /** Colour and drawing of the plan card */
+  appearance: { background: string; art: ProductCategory; artVariant: 0 | 1 | 2 | 3 };
   summary: string;
   howItWorks: string[];
   benefits: string[];
@@ -38,20 +44,30 @@ export type Scheme = {
 
 export type Nominee = { name: string; relation: string };
 
-export type KycStatus = 'verified' | 'pending' | 'not_started';
+export type Gender = 'Female' | 'Male' | 'Other' | '';
+
+export type Address = { line1: string; line2: string; city: string; state: string; pin: string };
+
+/** Identity documents a customer can add; at least one is needed to join a plan */
+export type DocumentType = 'aadhaar' | 'voter' | 'passport' | 'licence';
+
+export type IdDocument = {
+  /** Stored masked, e.g. XXXX XXXX 4821 */
+  masked: string;
+  /** Day key */
+  addedOn: string;
+};
 
 export type Profile = {
   name: string;
   city: string;
   mobile: string;
   email: string;
-  kyc: {
-    status: KycStatus;
-    /** Stored masked, e.g. XXXXX1234X */
-    panMasked: string;
-    aadhaarLast4: string;
-    verifiedOn: string | null;
-  };
+  /** Day key (YYYY-MM-DD), or '' if not given */
+  dob: string;
+  gender: Gender;
+  address: Address;
+  documents: Partial<Record<DocumentType, IdDocument>>;
   nominee: Nominee;
 };
 
@@ -69,6 +85,9 @@ export type Enrolment = {
   /** Day key (YYYY-MM-DD) when instalment 1 was due. Instalment n is due n-1 months later. */
   startDay: string;
   nominee: Nominee;
+  /** Preferred showroom, chosen when joining */
+  storeId?: string;
+  referralCode?: string;
   joinedAt: string;
 };
 
@@ -135,7 +154,33 @@ export type Booking = {
   slot: string;
   productId?: string;
   note: string;
+  /** Name and mobile, when booked without logging in */
+  guestName?: string;
+  guestMobile?: string;
   status: 'confirmed' | 'cancelled';
+  createdAt: string;
+};
+
+export type VoucherStatus = 'active' | 'expired' | 'redeemed';
+
+export type Voucher = {
+  id: string;
+  title: string;
+  detail: string;
+  code: string;
+  status: VoucherStatus;
+  /** Day key: valid until (active), expired on (expired) or used on (redeemed) */
+  day: string;
+};
+
+export type FeedbackKind = 'suggestion' | 'issue';
+
+export type Feedback = {
+  id: string;
+  reference: string;
+  kind: FeedbackKind;
+  topic: string;
+  message: string;
   createdAt: string;
 };
 
@@ -190,5 +235,7 @@ export type AppData = {
   wishlist: string[];
   bookings: Booking[];
   notifications: AppNotification[];
-  counters: { receipt: number; account: number; booking: number; notification: number };
+  vouchers: Voucher[];
+  feedback: Feedback[];
+  counters: { receipt: number; account: number; booking: number; notification: number; feedback: number };
 };

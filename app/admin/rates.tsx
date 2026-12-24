@@ -64,7 +64,10 @@ export default function AdminRates() {
   };
 
   return (
-    <Screen footer={<Button title="Publish today’s rate" icon="checkmark" onPress={save} loading={saving} />}>
+    <Screen
+      title="Today’s rate"
+      footer={<Button title="Publish today’s rate" icon="checkmark" onPress={save} loading={saving} />}
+    >
       <AppText variant="body" color={colors.textMuted} style={styles.intro}>
         Price per gram, in rupees. Yesterday’s rate is shown under each box.
       </AppText>

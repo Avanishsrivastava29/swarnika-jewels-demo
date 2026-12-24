@@ -5,8 +5,8 @@
 import { useEffect, useState } from 'react';
 
 import { demoConfig } from '@/config/demo';
-import type { Session } from '@/lib/types';
-import { isValidIndianMobile, isValidName } from '@/lib/validation';
+import type { Gender, Session } from '@/lib/types';
+import { dobError, isValidIndianMobile, isValidName } from '@/lib/validation';
 import { onStoreHydrated, useAppStore } from '@/store/appStore';
 
 import { delay } from './internal';
@@ -29,11 +29,23 @@ export function useSession(): Session {
   return useAppStore((s) => s.session);
 }
 
-/** Where the app should open, given the session */
-export function startRoute(session: Session): '/onboarding' | '/login' | '/setup' | '/home' {
+/** True when a customer is logged in. Without login the app can be browsed as a guest. */
+export function useIsLoggedIn(): boolean {
+  return useAppStore((s) => s.session.loggedIn);
+}
+
+/** For code outside React (e.g. a button handler deciding whether to ask for login) */
+export function isLoggedIn(): boolean {
+  return useAppStore.getState().session.loggedIn;
+}
+
+/**
+ * Where the app should open, given the session. Guests go straight to Home:
+ * login is asked for only when they join a plan, pay, or open their own plans and profile.
+ */
+export function startRoute(session: Session): '/onboarding' | '/setup' | '/home' {
   if (!session.onboardingSeen) return '/onboarding';
-  if (!session.loggedIn) return '/login';
-  if (!session.profileComplete) return '/setup';
+  if (session.loggedIn && !session.profileComplete) return '/setup';
   return '/home';
 }
 
@@ -67,18 +79,22 @@ export async function verifyOtp(mobile: string, code: string): Promise<VerifyRes
   return { ok: true, needsProfile: !session.profileComplete };
 }
 
-/** Saves name and city after the first login */
-export async function completeProfile(input: { name: string; city: string }): Promise<void> {
+export const GENDERS: Exclude<Gender, ''>[] = ['Female', 'Male', 'Other'];
+
+/** Saves the details asked for after the first login: name, date of birth, gender and city */
+export async function completeProfile(input: { name: string; dob: string; gender: Gender; city: string }): Promise<void> {
   if (!isValidName(input.name)) throw new AuthError('Please enter your full name.');
+  const dobProblem = dobError(input.dob);
+  if (dobProblem) throw new AuthError(dobProblem);
   if (!isValidName(input.city)) throw new AuthError('Please enter your city.');
   await delay(demoConfig.networkDelayMs / 2);
   useAppStore.setState((s) => ({
-    profile: { ...s.profile, name: input.name.trim(), city: input.city.trim() },
+    profile: { ...s.profile, name: input.name.trim(), dob: input.dob, gender: input.gender, city: input.city.trim() },
     session: { ...s.session, profileComplete: true },
   }));
 }
 
-/** Logs out but keeps the customer's data on the phone */
+/** Logs out but keeps the customer's data on the phone. The app carries on as a guest. */
 export async function logout(): Promise<void> {
   useAppStore.setState((s) => ({ session: { ...s.session, loggedIn: false } }));
 }

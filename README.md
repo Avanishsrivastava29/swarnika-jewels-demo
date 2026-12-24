@@ -1,9 +1,10 @@
 # Swarnika Jewels: gold savings app demo
 
-A working demo of a gold savings app for a jeweller, for iPhone and Android. It shows customers today's gold rate, lets them join a monthly gold scheme, pay instalments, keep a passbook, browse jewellery and book a showroom visit. There is also a preview of what the jeweller's staff would see.
+A working demo of a gold savings app for a jeweller, for iPhone and Android. Anyone can open it and browse today's gold rate, the jewellery collections, the savings plans, the showrooms and customer care. Customers log in with their mobile number only when they join a plan, pay an instalment or open their own plans, receipts and profile. There is also a preview of what the jeweller's staff would see.
 
-**This is a demo.** Everything runs on the phone with invented data. There is no server, no real payment, no real SMS and no API key. It works fully offline. "Swarnika Jewels" and every name, number, rate and product in it are made up. Phone numbers are clearly fake (`+91 00000 0000x`).
+**This is a demo.** Everything runs on the phone with invented data. There is no server, no real payment, no real SMS and no API key. It works fully offline. "Swarnika Jewels" and every name, number, rate and plan in it are made up. Phone numbers are clearly fake (`+91 00000 0000x`). The jewellery photos are licensed stock photos from Pexels (see [`assets/photos/CREDITS.md`](assets/photos/CREDITS.md)), not the jeweller's own products.
 
+- Browse without logging in. Tap **Login** on Home, or **Join Plan** on any plan, to log in.
 - Login: any 10-digit Indian mobile number starting with 6, 7, 8 or 9.
 - OTP: always **123456** (shown on the screen). Any other code shows an error.
 - Payments are simulated. A switch on the payment screen simulates a failed payment.
@@ -130,11 +131,14 @@ Almost everything is in **`src/config/brand.ts`**:
 | What | Where in `brand.ts` |
 | --- | --- |
 | Shop name, short name, tagline | `name`, `shortName`, `tagline` |
-| Colours | `colors` (primary maroon, gold accent, ivory background, text) |
+| Colour theme | `ACTIVE_THEME`: `'maroon'` (default), `'crimson'` or `'emerald'`. Add your own next to them in `THEMES`. |
 | Logo | `logoSvg` (SVG markup; paste the jeweller's SVG logo here) |
-| Phone, WhatsApp, email, head office address | `contact` |
-| Showrooms (name, city, address, hours, phone) | `stores` |
+| Phone, WhatsApp, email, care hours, head office address | `contact` |
+| Social pages | `social` |
+| Showrooms (name, city, address, hours, phone, map position) | `stores` |
 | Receipt and account number prefix | `code` (e.g. `SWJ`) |
+
+Photos are listed in **`src/config/photos.ts`**: one line per product, collection, plan card and banner. Put the jeweller's own photos in `assets/photos` and point the lines at them. Anything without a photo shows a drawing instead, so photos can be added one at a time. The stock photos in the demo must be replaced with the jeweller's own before launch.
 
 Then:
 
@@ -148,9 +152,9 @@ Then:
    Or replace the files in `assets/` by hand: `icon.png` (1024×1024, no transparency), `android-icon-foreground.png` and `android-icon-monochrome.png` (1024×1024, logo within the middle 66%), `splash-icon.png` (512×512, transparent) and `favicon.png` (48×48).
 2. In `app.config.ts`, change `slug`, `scheme`, `ios.bundleIdentifier` and `android.package` to the jeweller's own (e.g. `in.shopname.gold`).
 3. Check `src/config/demo.ts`: GST percentage (3%, **to be confirmed by the jeweller's accountant**), number of instalments, store visit slots.
-4. Replace the invented content in `src/data/` (schemes and their terms, products, offers, FAQs).
+4. Replace the invented content in `src/data/` (plans and their terms, products, offers, vouchers, FAQs, About text).
 
-Fonts are set in `src/config/theme.ts` (Cormorant Garamond for headings, Mukta for text; Mukta also covers Hindi if the app is translated later).
+Fonts are set in `src/config/theme.ts` (Roboto for text, Cormorant Garamond for plan names and banners). The look (white pages, black-outlined cards and buttons with a hard shadow) comes from `src/components/Raised.tsx`.
 
 ## 6. Three-minute demo script
 
@@ -158,33 +162,34 @@ Start from a fresh state (Profile → Reset demo data, or a fresh install).
 
 | Time | Do this | Point out |
 | --- | --- | --- |
-| 0:00 | Open the app. Watch the logo, swipe one slide, tap **Skip**. | Their own name and colours. Onboarding only shows the first time. |
-| 0:15 | Enter `98765 43210`, tap **Get OTP**. Type `111111`, then `123456`. Tap **Continue**. | OTP login like every Indian app. Wrong code shows an error. |
-| 0:35 | On **Home**, point to today's rates, then the maroon scheme card. | Priya has paid 6 of 11, holds 2.605 g, next due in 5 days. |
-| 0:50 | Tap **Chart**. Switch 24K / 22K / 18K. Drag on the chart. Type an amount in the calculator. | 30-day rate history and a rupees ↔ grams calculator. |
-| 1:10 | Back on Home, tap **Pay ₹5,000 now**. Keep UPI, tap **Pay ₹5,000**. Then **View receipt** and **Share receipt**. | Gold is bought at today's rate: 0.416 g added. Receipt can be shared on WhatsApp. |
-| 1:35 | Open the **Passbook** tab. | Every payment with the rate and grams of that day. Totals updated. |
-| 1:50 | Open **Shop**, choose **Necklaces**, sort by price, open a design. Tap the heart, then **Book a store visit**, pick a time and confirm. | Price breakdown: gold + making + stone + GST, all from today's rate. No cart: enquiries come to the showroom. |
-| 2:20 | **Profile → View as jeweller.** Show the totals and overdue customers. Tap **Update today's rate**, set 22K to `12350`, tap **Fill 24K and 18K from 22K**, then **Publish today's rate**. | The owner's view: collections, overdue list, cash payments. |
-| 2:45 | **Back to customer app.** Show Home, a shop price and the Passbook. | New rate everywhere at once, but past instalments keep the rate they were bought at. |
+| 0:00 | Open the app. Watch the logo, swipe one slide, tap **Skip**. Close the pop-up. | Their own name and colours. Anyone can browse; no login wall. |
+| 0:15 | On **Home**, point to the Gold Rate card, then tap it. Switch **1W / 1M / 3M / 1Y** and drag on the chart. | Live rate with history and a date-by-date table. |
+| 0:40 | Back on Home, tap the **Necklaces** circle. Tap through the story, then **View this design**. | Collections as stories. Price breakdown: gold + making + stone + GST at today's rate. |
+| 1:00 | Tap **Schemes**. Open **Swarna Monthly**, then tap **Join Plan**. | Plans can be read by anyone; joining asks for login. |
+| 1:15 | Enter `98765 43210`, **Get OTP**, type `123456`, tap **Next** on Complete Your Profile. | Login returns straight to the plan being joined. |
+| 1:35 | Join flow: **Next** (profile), **Next** (Aadhaar already added), pick **2000**, tick the terms, **Continue**, **Pay ₹2,000**. | Identification, nominee, preferred store, first instalment at today's rate. |
+| 2:00 | **View my scheme**, then back to Home. Pay Priya's **₹5,000** instalment from her plan card. | My Plans on Home; each payment adds grams at that day's rate. |
+| 2:20 | Open the **Stores** tab (pins, Call, Directions), then **Customer care**. | Showrooms on a map; WhatsApp, call, email and request forms. |
+| 2:35 | **Profile → View as jeweller.** **Update today's rate**: 22K `12350`, **Fill 24K and 18K**, **Publish**. Back to the customer app. | The owner's view. New rate everywhere at once; past instalments keep the rate they were bought at. |
 
-Extras if there is time: the **Simulate failed payment** switch on the payment screen, **Schemes → Bonus Plus → Join** (5-step join with KYC and nominee), Notifications, and **Record cash instalment** in the jeweller view.
+Extras if there is time: **Simulate failed payment** on the payment screen, **Vouchers**, **My Profile → Identification**, Notifications, and **Record cash instalment** in the jeweller view.
 
 ## 7. How the app is built
 
 - **React Native + Expo SDK 58**, TypeScript (strict), **Expo Router** for screens.
 - **Zustand** store saved on the phone with **AsyncStorage**, so data survives closing the app.
-- **react-native-svg** for the rate chart, logo and jewellery artwork (all drawn for this demo, no photos).
+- **react-native-svg** for the rate chart, map, icons and fallback jewellery drawings. Photos are plain image files listed in `src/config/photos.ts`.
 - Only libraries that run in Expo Go.
 
 ```
-app/                 Screens (one file per screen; (tabs) is the bottom tab bar)
-src/config/          brand.ts (rebranding), demo.ts (demo settings, GST), theme.ts (fonts, sizes)
+app/                 Screens (one file per screen; (tabs) is the bottom tab bar: Home, Stores, Customer care, Profile)
+src/config/          brand.ts (rebranding, colour themes), photos.ts (photos), demo.ts (demo settings, GST), theme.ts (fonts, sizes)
 src/lib/             calculations.ts (all money and gold maths) + tests, formatting, dates, validation
 src/services/        What screens call. Each file notes what the real version would use.
 src/data/            Invented data: rates, schemes, products, customers, content, starting state
 src/store/           The saved app state
 src/components/      Shared UI pieces
+assets/photos/       Stock photos used in the demo, with CREDITS.md
 scripts/make-icons.js  Icon generator for rebranding
 ```
 
@@ -200,17 +205,24 @@ Screens only talk to `src/services/`, never to `src/data/` directly. Connecting 
 
 ## 8. Choices made for the demo
 
-Where the brief left something open, the simplest sensible option was chosen:
+Where the brief or the screenshots left something open, the simplest sensible option was chosen:
 
+- **Guest browsing.** Rates, collections, plans, stores, customer care, wishlist and store visits work without login. Joining a plan, paying, My Plans, payment history, receipts, vouchers, notifications and the profile pages ask for login, then return to where the customer was. Guests booking a store visit give a name and mobile number.
+- **The reference screenshots** set the layout and style (four icon tabs, outlined cards with a hard shadow, story-style collections, plan cards, the join steps). Names, text, photos and the logo are this demo's own, not copied from any real jeweller.
 - **Dates are relative to today.** Priya's 6 payments are in the past 6 months and her 7th is due in 5 days, whatever day you open the app. If the app is opened on a later day, all saved dates move forward by the same number of days, so the demo never goes stale.
-- **After the first login** the name and city screen is pre-filled with Priya Sharma, Lucknow, so the demo data matches. You can change them.
-- **Reset demo data** returns to the very first launch (onboarding, then login).
-- **Maturity** is 11 months after the first instalment. A scheme with all 11 paid shows as matured.
-- **Try again** after a simulated failure always succeeds.
-- **WhatsApp and Call** open the phone's WhatsApp or dialler with the fake numbers. If WhatsApp is not installed, the app says so.
+- **After the first login** the Complete Your Profile screen is pre-filled with Priya Sharma (born 1990-08-14, Lucknow), so the demo data matches. Customers must be 18 or older.
+- **Identification:** any one of Aadhaar, Voter ID, passport or driving licence is enough to join. Numbers are checked for format only and kept masked (last 4 characters).
+- **Reset demo data** and **Delete Account** both return to the very first launch.
+- **Plan status filter:** Active, Matured (all 11 paid), Lapsed (3 or more instalments missed), Closed (redeemed at a showroom; none in the demo).
+- **Maturity** is 11 months after the first instalment. **Try again** after a simulated failure always succeeds.
+- **Gold rate history:** the last 30 days are the fixed figures from the brief; the 11 months before them are a fixed, gently rising series, the same on every phone. A rate update by the jeweller changes today's point only.
+- **The Stores map** is drawn in the app, so it works offline and needs no map key. **Directions** opens the phone's maps app at the showroom's city.
+- **The launch pop-up** shows once each time the app is opened.
+- **Language:** the picker shows English, Hindi and Urdu; the demo itself is in English and explains this when another language is tapped.
+- **WhatsApp, Call, email and social links** open the phone's apps with the fake contact details, or explain what they would do.
 - **Store visit slots:** one slot per day is shown as full so the screen looks realistic.
 - **Jeweller view:** the 12 other customers are sample rows calculated from today's date (3 of them have overdue instalments). Cash payments can be recorded for the logged-in customer (Priya), whose numbers then update everywhere.
-- **Rate updates** by the jeweller change today's rate and the last point on the chart. Yesterday's rate and the history stay as they were.
+- **Coins** are shown as drawings (with weight and purity on the coin) rather than photos, because no licensed photo matched the designs.
 - **The logo** is SVG markup inside `brand.ts`, so the app config can read the brand name and colours from the same file.
 
 ## 9. Moving to a real app

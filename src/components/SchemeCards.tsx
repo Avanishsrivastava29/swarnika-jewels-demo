@@ -1,20 +1,67 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, space } from '@/config/theme';
+import { colors, fonts, radius, space } from '@/config/theme';
 import { formatDayMonth, relativeDay } from '@/lib/dates';
 import { formatGrams, formatINR } from '@/lib/format';
-import type { Offer } from '@/lib/types';
+import type { Offer, Scheme } from '@/lib/types';
+import { getBannerPhoto, getPlanPhoto } from '@/services/media';
 import type { EnrolmentView } from '@/services/schemes';
 
 import { AppText } from './AppText';
 import { StatusPill } from './Badges';
 import { Button } from './Button';
+import { Photo } from './Photo';
 import { ProductArt } from './ProductArt';
-import { ProgressBar, ProgressRing } from './Progress';
+import { ProgressRing } from './Progress';
+import { Raised } from './Raised';
 
-/** Maroon card for an active scheme on Home: paid, grams, next due date and Pay now */
-export function ActiveSchemeCard({
+/** Dark plan card for "Our Plans": serif name, jewellery drawing, Join Plan button and a short line */
+export function PlanCard({
+  scheme,
+  onOpen,
+  onJoin,
+  joinLabel = 'Join Plan',
+}: {
+  scheme: Scheme;
+  onOpen: () => void;
+  onJoin: () => void;
+  joinLabel?: string;
+}) {
+  const { appearance } = scheme;
+  const photo = getPlanPhoto(scheme.id);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${scheme.name}. ${scheme.benefit}. Open plan details.`}
+      onPress={onOpen}
+    >
+      {({ pressed }) => (
+        <Raised background={appearance.background} pressed={pressed} contentStyle={styles.plan}>
+          {photo ? (
+            <Photo source={photo} style={StyleSheet.absoluteFill} shade={0.42} />
+          ) : (
+            <View style={styles.planArt}>
+              <ProductArt category={appearance.art} variant={appearance.artVariant} size={132} />
+            </View>
+          )}
+          <AppText style={styles.planName} color={colors.textOnPrimary} numberOfLines={2}>
+            {scheme.name.toUpperCase()}
+          </AppText>
+          <View style={styles.planBottom}>
+            <Button title={joinLabel} onPress={onJoin} compact />
+            <AppText variant="smallStrong" color={colors.textOnPrimary} align="right" style={styles.planLine}>
+              {scheme.cardLine}
+            </AppText>
+          </View>
+        </Raised>
+      )}
+    </Pressable>
+  );
+}
+
+/** White card for one of the customer's plans: progress, totals, next due date and Pay */
+export function MyPlanCard({
   view,
   today,
   onOpen,
@@ -23,183 +70,147 @@ export function ActiveSchemeCard({
   view: EnrolmentView;
   today: string;
   onOpen: () => void;
-  onPay: () => void;
+  onPay?: () => void;
 }) {
   const { totals, next, instalments } = view;
   const overdue = next ? next.dueDay < today : false;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${view.scheme.name}. ${totals.paidCount} of ${instalments} instalments paid. Open my scheme.`}
+      accessibilityLabel={`${view.scheme.name}. ${totals.paidCount} of ${instalments} instalments paid. Open plan.`}
       onPress={onOpen}
-      style={({ pressed }) => [styles.active, pressed ? styles.pressed : null]}
     >
-      <View style={styles.activeTop}>
-        <View style={styles.flex}>
-          <AppText variant="label" color={colors.accentOnPrimary}>
-            My scheme
-          </AppText>
-          <AppText variant="heading" color={colors.textOnPrimary}>
-            {view.scheme.name}
-          </AppText>
-          <AppText variant="small" color={colors.accentOnPrimary}>
-            {view.enrolment.accountNo}
-          </AppText>
-        </View>
-        <ProgressRing
-          progress={totals.paidCount / instalments}
-          size={76}
-          strokeWidth={7}
-          color={colors.accent}
-          trackColor="rgba(251,247,240,0.18)"
-        >
-          <AppText variant="bodyStrong" color={colors.textOnPrimary} maxFontSizeMultiplier={1.1}>
-            {totals.paidCount}/{instalments}
-          </AppText>
-        </ProgressRing>
-      </View>
-
-      <View style={styles.stats}>
-        <View style={styles.stat}>
-          <AppText variant="small" color={colors.accentOnPrimary}>
-            Amount paid
-          </AppText>
-          <AppText variant="numberSmall" color={colors.textOnPrimary}>
-            {formatINR(totals.totalPaid)}
-          </AppText>
-        </View>
-        <View style={styles.stat}>
-          <AppText variant="small" color={colors.accentOnPrimary}>
-            Gold saved
-          </AppText>
-          <AppText variant="numberSmall" color={colors.textOnPrimary}>
-            {formatGrams(totals.totalGrams)}
-          </AppText>
-        </View>
-      </View>
-
-      {next ? (
-        <>
-          <View style={styles.dueRow}>
-            <Ionicons name="calendar-outline" size={18} color={colors.accentOnPrimary} />
-            <AppText variant="body" color={colors.textOnPrimary} style={styles.flex}>
-              Next due {formatDayMonth(next.dueDay)} ({relativeDay(next.dueDay, today)})
-              {overdue ? ' · overdue' : ''}
-            </AppText>
+      {({ pressed }) => (
+        <Raised pressed={pressed} contentStyle={styles.mine}>
+          <View style={styles.mineTop}>
+            <View style={styles.flex}>
+              <AppText style={styles.mineName}>{view.scheme.name.toUpperCase()}</AppText>
+              <AppText variant="small">
+                {view.enrolment.accountNo} · {formatINR(view.enrolment.monthlyAmount)} a month
+              </AppText>
+              <View style={styles.pillRow}>
+                {view.isMatured ? (
+                  <StatusPill label="Matured" tone="success" />
+                ) : overdue ? (
+                  <StatusPill label="Overdue" tone="danger" />
+                ) : (
+                  <StatusPill label="Active" tone="primary" />
+                )}
+              </View>
+            </View>
+            <ProgressRing progress={totals.paidCount / instalments} size={68} strokeWidth={7} color={colors.primary}>
+              <AppText variant="smallStrong" maxFontSizeMultiplier={1.1}>
+                {totals.paidCount}/{instalments}
+              </AppText>
+            </ProgressRing>
           </View>
-          <Button title={`Pay ${formatINR(next.amount)} now`} variant="light" onPress={onPay} icon="arrow-forward-circle-outline" />
-        </>
-      ) : (
-        <AppText variant="body" color={colors.textOnPrimary}>
-          All instalments paid. Visit a showroom to buy your jewellery.
-        </AppText>
+          <View style={styles.mineStats}>
+            <View style={styles.flex}>
+              <AppText variant="small">Amount paid</AppText>
+              <AppText variant="numberSmall">{formatINR(totals.totalPaid)}</AppText>
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="small">Gold saved</AppText>
+              <AppText variant="numberSmall" color={colors.primary}>
+                {formatGrams(totals.totalGrams)}
+              </AppText>
+            </View>
+          </View>
+          {next ? (
+            <View style={styles.mineDue}>
+              <View style={styles.dueText}>
+                <Ionicons name="calendar-outline" size={18} color={overdue ? colors.danger : colors.text} />
+                <AppText variant="smallStrong" color={overdue ? colors.danger : colors.text} style={styles.flex}>
+                  {overdue ? 'Was due' : 'Next due'} {formatDayMonth(next.dueDay)} ({relativeDay(next.dueDay, today)})
+                </AppText>
+              </View>
+              {onPay ? <Button title={`Pay ${formatINR(next.amount)}`} onPress={onPay} compact /> : null}
+            </View>
+          ) : (
+            <AppText variant="small" color={colors.text}>
+              All instalments paid. Visit a showroom to buy your jewellery.
+            </AppText>
+          )}
+        </Raised>
       )}
     </Pressable>
   );
 }
 
-/** Compact card for the Schemes tab list */
-export function EnrolmentRow({ view, today, onPress }: { view: EnrolmentView; today: string; onPress: () => void }) {
-  const { totals, next, instalments } = view;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${view.scheme.name}, ${totals.paidCount} of ${instalments} paid`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
-    >
-      <View style={styles.rowTop}>
-        <View style={styles.flex}>
-          <AppText variant="subheading">{view.scheme.name}</AppText>
-          <AppText variant="small">
-            {view.enrolment.accountNo} · {formatINR(view.enrolment.monthlyAmount)} a month
-          </AppText>
-        </View>
-        {view.isMatured ? <StatusPill label="Completed" tone="success" /> : <StatusPill label="Active" tone="primary" />}
-      </View>
-      <ProgressBar progress={totals.paidCount / instalments} />
-      <View style={styles.rowBottom}>
-        <AppText variant="smallStrong">
-          {totals.paidCount} of {instalments} paid · {formatGrams(totals.totalGrams)}
-        </AppText>
-        {next ? (
-          <AppText variant="small">
-            Due {formatDayMonth(next.dueDay)} ({relativeDay(next.dueDay, today)})
-          </AppText>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
+const OFFER_BACKGROUNDS: Record<Offer['motif'], string> = {
+  bangle: '#F6E3D3',
+  coins: '#E7EEF7',
+  lotus: '#F4DDE4',
+};
 
-/** Offer banner on Home */
-export function OfferCard({ offer, width, onPress }: { offer: Offer; width: number; onPress: () => void }) {
+/** Large promo banner for the "Trending" carousel on Home */
+export function TrendingCard({ offer, width, onPress }: { offer: Offer; width: number; onPress: () => void }) {
+  const photo = getBannerPhoto(offer.id);
+  const art =
+    offer.motif === 'bangle' ? (
+      <ProductArt category="Bangles" variant={0} size={118} />
+    ) : offer.motif === 'coins' ? (
+      <ProductArt category="Coins" variant={1} size={118} />
+    ) : (
+      <ProductArt category="Necklaces" variant={0} size={118} />
+    );
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${offer.title}. ${offer.body}. ${offer.cta}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.offer, { width }, pressed ? styles.pressed : null]}
+      style={{ width }}
     >
-      <View style={styles.offerText}>
-        <AppText variant="label" color={colors.primary}>
-          {offer.eyebrow}
-        </AppText>
-        <AppText variant="heading">{offer.title}</AppText>
-        <AppText variant="small" numberOfLines={3}>
-          {offer.body}
-        </AppText>
-        <View style={styles.offerCta}>
-          <AppText variant="smallStrong" color={colors.primary}>
-            {offer.cta}
-          </AppText>
-          <Ionicons name="chevron-forward" size={16} color={colors.primary} />
-        </View>
-      </View>
-      <View style={styles.offerArt}>
-        {offer.motif === 'bangle' ? <ProductArt category="Bangles" variant={0} size={84} /> : null}
-        {offer.motif === 'coins' ? <ProductArt category="Coins" variant={0} size={84} /> : null}
-        {offer.motif === 'lotus' ? <ProductArt category="Rings" variant={0} size={84} /> : null}
-      </View>
+      {({ pressed }) => (
+        <Raised background={OFFER_BACKGROUNDS[offer.motif]} radius={radius.xl} pressed={pressed} contentStyle={styles.trend}>
+          {photo ? <Photo source={photo} style={StyleSheet.absoluteFill} shade={0.52} /> : null}
+          <View style={styles.trendText}>
+            <AppText variant="label" color={photo ? colors.accentOnPrimary : colors.primary}>
+              {offer.eyebrow.toUpperCase()}
+            </AppText>
+            <AppText style={styles.trendTitle} color={photo ? colors.textOnPrimary : colors.text}>
+              {offer.title}
+            </AppText>
+            <AppText variant="small" color={photo ? colors.textOnPrimary : colors.text} numberOfLines={3}>
+              {offer.body}
+            </AppText>
+            <View style={styles.trendCta}>
+              <AppText variant="smallStrong" color={photo ? colors.textOnPrimary : colors.primary}>
+                {offer.cta}
+              </AppText>
+              <Ionicons name="arrow-forward" size={16} color={photo ? colors.textOnPrimary : colors.primary} />
+            </View>
+          </View>
+          {photo ? null : <View style={styles.trendArt}>{art}</View>}
+        </Raised>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  pressed: { opacity: 0.9 },
-  active: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: space.lg, gap: space.lg },
-  activeTop: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  stats: {
+  plan: { minHeight: 150, padding: space.lg, justifyContent: 'space-between' },
+  planArt: { position: 'absolute', right: -6, top: -10, opacity: 0.95 },
+  planName: { fontFamily: fonts.serifSemi, fontSize: 28, lineHeight: 32, letterSpacing: 1, maxWidth: '62%' },
+  planBottom: {
     flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
     gap: space.md,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: 'rgba(230,198,142,0.35)',
-    paddingVertical: space.md,
+    marginTop: space.xl,
   },
-  stat: { flex: 1, gap: 2 },
-  dueRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  row: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: space.lg,
-    gap: space.md,
-  },
-  rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  rowBottom: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.sm },
-  offer: {
-    flexDirection: 'row',
-    backgroundColor: colors.accentSoft,
-    borderRadius: radius.lg,
-    padding: space.lg,
-    gap: space.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  offerText: { flex: 1, gap: 4 },
-  offerCta: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: space.xs },
-  offerArt: { justifyContent: 'center' },
+  planLine: { flexShrink: 1 },
+  mine: { padding: space.lg, gap: space.md },
+  mineTop: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  mineName: { fontFamily: fonts.serif, fontSize: 22, lineHeight: 26, letterSpacing: 0.6, color: colors.text },
+  pillRow: { flexDirection: 'row', marginTop: space.xs },
+  mineStats: { flexDirection: 'row', gap: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.border },
+  mineDue: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, flexWrap: 'wrap' },
+  dueText: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, flexGrow: 1, flexBasis: 150 },
+  trend: { flexDirection: 'row', minHeight: 176, padding: space.lg, gap: space.sm },
+  trendText: { flex: 1, gap: 4, justifyContent: 'center' },
+  trendTitle: { fontFamily: fonts.serif, fontSize: 26, lineHeight: 29 },
+  trendCta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space.xs },
+  trendArt: { alignItems: 'center', justifyContent: 'center' },
 });

@@ -7,7 +7,6 @@ import { AppText } from '@/components/AppText';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/Illustrations';
 import { TextField } from '@/components/Inputs';
-import { TabHeader } from '@/components/Misc';
 import { ProductCard } from '@/components/ProductCard';
 import { Screen } from '@/components/Screen';
 import { colors, space } from '@/config/theme';
@@ -18,7 +17,16 @@ import { formatRate } from '@/lib/format';
 
 type CategoryFilter = ProductCategory | 'All';
 
-const CATEGORY_ICONS: Record<CategoryFilter, 'apps-outline' | 'ellipse-outline' | 'diamond-outline' | 'water-outline' | 'radio-button-off-outline' | 'link-outline' | 'disc-outline'> = {
+const CATEGORY_ICONS: Record<
+  CategoryFilter,
+  | 'apps-outline'
+  | 'ellipse-outline'
+  | 'diamond-outline'
+  | 'water-outline'
+  | 'radio-button-off-outline'
+  | 'link-outline'
+  | 'disc-outline'
+> = {
   All: 'apps-outline',
   Rings: 'ellipse-outline',
   Necklaces: 'diamond-outline',
@@ -32,6 +40,7 @@ function isCategory(value: string | undefined): value is ProductCategory {
   return !!value && (PRODUCT_CATEGORIES as string[]).includes(value);
 }
 
+/** All designs, with search, category filter and price sort. Opened from Home (collections, Trending, Featured). */
 export default function Shop() {
   const params = useLocalSearchParams<{ category?: string }>();
   const [query, setQuery] = useState('');
@@ -49,9 +58,10 @@ export default function Shop() {
   for (let i = 0; i < products.length; i += 2) rows.push(products.slice(i, i + 2));
 
   return (
-    <Screen edges={['top', 'left', 'right']}>
-      <TabHeader title="Shop" subtitle={`Prices at today’s rate · 22K ${formatRate(rates.today['22K'])}`} />
-
+    <Screen
+      title={category === 'All' ? 'Collections' : category}
+      subtitle={`Prices at today’s rate · 22K ${formatRate(rates.today['22K'])}`}
+    >
       <TextField
         label="Search"
         leftIcon="search"
@@ -106,7 +116,11 @@ export default function Shop() {
           {rows.map((row) => (
             <View key={row.map((p) => p.id).join('-')} style={styles.gridRow}>
               {row.map((p) => (
-                <ProductCard key={p.id} product={p} onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } })} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } })}
+                />
               ))}
               {row.length === 1 ? <View style={styles.flex} /> : null}
             </View>
@@ -119,8 +133,8 @@ export default function Shop() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bleed: { marginHorizontal: -space.lg, marginTop: space.lg },
-  chips: { paddingHorizontal: space.lg, gap: space.sm },
+  bleed: { marginHorizontal: -space.xl, marginTop: space.lg },
+  chips: { paddingHorizontal: space.xl, gap: space.sm, paddingBottom: 4 },
   sortRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md },
   sortChips: { gap: space.sm, paddingRight: space.lg },
   count: { marginTop: space.lg, marginBottom: space.sm },

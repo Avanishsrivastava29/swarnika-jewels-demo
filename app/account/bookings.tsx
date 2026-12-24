@@ -17,7 +17,7 @@ export default function Bookings() {
 
   if (bookings.length === 0) {
     return (
-      <Screen>
+      <Screen title="Store visits">
         <EmptyState
           icon="calendar-outline"
           title="No store visits yet"
@@ -30,7 +30,10 @@ export default function Bookings() {
   }
 
   return (
-    <Screen footer={<Button title="Book another visit" variant="secondary" icon="add" onPress={() => router.push('/visit')} />}>
+    <Screen
+      title="Store visits"
+      footer={<Button title="Book another visit" variant="secondary" icon="add" onPress={() => router.push('/visit')} />}
+    >
       <View style={styles.list}>
         {bookings.map((b) => (
           <BookingCard key={b.id} booking={b} />

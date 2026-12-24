@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { EmptyState } from '@/components/Illustrations';
+import { Photo } from '@/components/Photo';
 import { ProductArt } from '@/components/ProductArt';
 import { productCaption } from '@/components/ProductCard';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
 import { formatINR } from '@/lib/format';
+import { getProductPhoto } from '@/services/media';
 import { toggleWishlist, useWishlist } from '@/services/products';
 
 export default function Wishlist() {
@@ -16,7 +18,7 @@ export default function Wishlist() {
 
   if (items.length === 0) {
     return (
-      <Screen>
+      <Screen title="Wishlist">
         <EmptyState
           icon="heart-outline"
           title="Your wishlist is empty"
@@ -29,7 +31,7 @@ export default function Wishlist() {
   }
 
   return (
-    <Screen>
+    <Screen title="Wishlist">
       <AppText variant="small" style={styles.summary}>
         {items.length} saved {items.length === 1 ? 'design' : 'designs'} · prices at today’s rate
       </AppText>
@@ -43,7 +45,15 @@ export default function Wishlist() {
             style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
           >
             <View style={styles.art}>
-              <ProductArt category={p.category} variant={p.artVariant} size={72} silver={p.purity === 'Silver'} caption={productCaption(p)} />
+              <Photo source={getProductPhoto(p.id)} style={styles.photo}>
+                <ProductArt
+                  category={p.category}
+                  variant={p.artVariant}
+                  size={72}
+                  silver={p.purity === 'Silver'}
+                  caption={productCaption(p)}
+                />
+              </Photo>
             </View>
             <View style={styles.flex}>
               <AppText variant="bodyStrong">{p.name}</AppText>
@@ -80,11 +90,11 @@ const styles = StyleSheet.create({
     gap: space.md,
     padding: space.md,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...hardEdge,
     backgroundColor: colors.surface,
   },
   pressed: { backgroundColor: colors.primarySoft },
-  art: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 4 },
+  art: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 4, overflow: 'hidden' },
+  photo: { width: 80, height: 80, margin: -4 },
   remove: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

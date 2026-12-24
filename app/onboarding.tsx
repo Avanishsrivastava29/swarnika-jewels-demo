@@ -18,9 +18,12 @@ import { AppText } from '@/components/AppText';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
 import { OnboardingArt } from '@/components/Illustrations';
+import { Photo } from '@/components/Photo';
+import { Raised } from '@/components/Raised';
 import { brand } from '@/config/brand';
 import { colors, radius, space } from '@/config/theme';
 import { completeOnboarding } from '@/services/auth';
+import { getBannerPhoto } from '@/services/media';
 import { getOnboardingSlides } from '@/services/content';
 
 const ONBOARDING_SLIDES = getOnboardingSlides();
@@ -64,7 +67,7 @@ function Slides() {
 
   const finish = () => {
     completeOnboarding();
-    router.replace('/login');
+    router.replace('/home');
   };
 
   const goTo = (i: number) => {
@@ -97,7 +100,13 @@ function Slides() {
       >
         {ONBOARDING_SLIDES.map((slide) => (
           <View key={slide.key} style={[styles.slide, { width }]}>
-            <OnboardingArt kind={slide.key} size={artSize} />
+            <Raised radius={radius.xl} style={{ width: artSize * 1.15 + 3 }} contentStyle={{ height: artSize * 1.15 }}>
+              <Photo source={getBannerPhoto(`onboarding-${slide.key}`)} style={{ flex: 1 }}>
+                <View style={styles.artFallback}>
+                  <OnboardingArt kind={slide.key} size={artSize} />
+                </View>
+              </Photo>
+            </Raised>
             <View style={styles.slideText}>
               <AppText variant="title" align="center" accessibilityRole="header">
                 {slide.title}
@@ -137,6 +146,7 @@ const styles = StyleSheet.create({
   },
   skip: { minHeight: 48, minWidth: 64, alignItems: 'flex-end', justifyContent: 'center' },
   pager: { flex: 1 },
+  artFallback: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   slide: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xxl, gap: space.xxl },
   slideText: { gap: space.md, maxWidth: 420 },
   footer: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.xl },

@@ -101,6 +101,9 @@ export async function joinSchemeAndPay(input: {
   schemeId: SchemeId;
   amount: number;
   nominee: Nominee;
+  /** Showroom where the customer will buy their jewellery */
+  storeId?: string;
+  referralCode?: string;
   method: OnlineMethod;
   simulateFailure: boolean;
 }): Promise<{ enrolment: Enrolment; transaction: Transaction }> {
@@ -117,6 +120,8 @@ export async function joinSchemeAndPay(input: {
     monthlyAmount: input.amount,
     startDay: toDayKey(now),
     nominee: { ...input.nominee },
+    storeId: input.storeId,
+    referralCode: input.referralCode?.trim() || undefined,
     joinedAt: now.toISOString(),
   };
   useAppStore.setState((s) => ({ enrolments: [...s.enrolments, enrolment] }));

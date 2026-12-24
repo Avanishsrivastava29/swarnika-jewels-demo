@@ -5,7 +5,7 @@ import { Screen } from '@/components/Screen';
 
 export default function NotFound() {
   return (
-    <Screen>
+    <Screen title="Page not found">
       <EmptyState
         icon="compass-outline"
         title="Page not found"

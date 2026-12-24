@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -14,7 +14,9 @@ import { colors, space } from '@/config/theme';
 import { digitsOnly, isValidIndianMobile } from '@/lib/validation';
 import { AuthError, requestOtp } from '@/services/auth';
 
+/** Mobile number login. `next` is where to go after logging in (e.g. the plan being joined). */
 export default function Login() {
+  const { next } = useLocalSearchParams<{ next?: string }>();
   const [mobile, setMobile] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -28,7 +30,7 @@ export default function Login() {
     setSending(true);
     try {
       await requestOtp(mobile);
-      router.push({ pathname: '/otp', params: { mobile } });
+      router.push({ pathname: '/otp', params: next ? { mobile, next } : { mobile } });
     } catch (e) {
       setError(e instanceof AuthError ? e.message : 'Could not send the code. Please try again.');
     } finally {
@@ -36,56 +38,69 @@ export default function Login() {
     }
   };
 
-  return (
-    <Screen
-      edges={['top', 'bottom', 'left', 'right']}
-      footer={<Button title="Get OTP" onPress={submit} loading={sending} icon="chatbox-ellipses-outline" />}
-    >
-      <View style={styles.top}>
-        <DemoBadge />
-      </View>
-      <View style={styles.brand}>
-        <BrandLogo size={76} />
-        <AppText variant="display" align="center">
-          {brand.name}
-        </AppText>
-        <AppText variant="body" color={colors.textMuted} align="center">
-          {brand.tagline}
-        </AppText>
-      </View>
+  const browse = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/home');
+  };
 
-      <View style={styles.form}>
-        <AppText variant="heading" accessibilityRole="header">
-          Log in with your mobile number
-        </AppText>
-        <TextField
-          label="Mobile number"
-          prefix="+91"
-          value={mobile}
-          onChangeText={(t) => {
-            setMobile(digitsOnly(t, 10));
-            if (error) setError(null);
-          }}
-          keyboardType="number-pad"
-          textContentType="telephoneNumber"
-          autoComplete="tel"
-          maxLength={10}
-          placeholder="98765 43210"
-          returnKeyType="done"
-          onSubmitEditing={submit}
-          error={error}
-          hint="We will send you a 6-digit code by SMS."
-        />
-        <Note icon="flask-outline" tone="warning">
-          Demo: any 10-digit number starting with 6, 7, 8 or 9 works. No SMS is sent.
-        </Note>
-      </View>
-    </Screen>
+  return (
+    <>
+      <Stack.Screen options={{ headerRight: () => <DemoBadge /> }} />
+      <Screen
+        footer={
+          <>
+            <Button title="Get OTP" onPress={submit} loading={sending} />
+            <Button title="Continue browsing as guest" variant="ghost" compact onPress={browse} />
+          </>
+        }
+      >
+        <View style={styles.brand}>
+          <BrandLogo size={72} />
+          <AppText variant="display" align="center" style={styles.name}>
+            {brand.name}
+          </AppText>
+          <AppText variant="body" color={colors.textMuted} align="center">
+            {brand.tagline}
+          </AppText>
+        </View>
+
+        <View style={styles.form}>
+          <AppText variant="title" accessibilityRole="header">
+            Login
+          </AppText>
+          <AppText variant="body" color={colors.textMuted}>
+            {next ? 'Log in to continue. ' : ''}Join plans, pay instalments and keep every receipt.
+          </AppText>
+          <TextField
+            label="Mobile number"
+            required
+            prefix="+91"
+            value={mobile}
+            onChangeText={(t) => {
+              setMobile(digitsOnly(t, 10));
+              if (error) setError(null);
+            }}
+            keyboardType="number-pad"
+            textContentType="telephoneNumber"
+            autoComplete="tel"
+            maxLength={10}
+            placeholder="98765 43210"
+            returnKeyType="done"
+            onSubmitEditing={submit}
+            error={error}
+            hint="We will send you a 6-digit code by SMS."
+          />
+          <Note icon="flask-outline" tone="warning">
+            Demo: any 10-digit number starting with 6, 7, 8 or 9 works. No SMS is sent.
+          </Note>
+        </View>
+      </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { alignItems: 'flex-end' },
-  brand: { alignItems: 'center', gap: space.sm, marginTop: space.lg, marginBottom: space.xxxl },
+  brand: { alignItems: 'center', gap: space.sm, marginTop: space.md, marginBottom: space.xxl },
+  name: { fontSize: 32, lineHeight: 38 },
   form: { gap: space.lg },
 });

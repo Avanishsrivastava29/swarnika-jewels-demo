@@ -25,7 +25,13 @@ export default function VisitConfirmed() {
   if (!booking) {
     return (
       <Screen>
-        <EmptyState icon="calendar-outline" title="Booking not found" body="This booking is not available." action="Back to home" onAction={home} />
+        <EmptyState
+          icon="calendar-outline"
+          title="Booking not found"
+          body="This booking is not available."
+          action="Back to home"
+          onAction={home}
+        />
       </Screen>
     );
   }

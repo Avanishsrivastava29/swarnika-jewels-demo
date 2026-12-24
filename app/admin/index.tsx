@@ -11,7 +11,7 @@ import { Chip } from '@/components/Chip';
 import { ProgressBar } from '@/components/Progress';
 import { SectionHeader } from '@/components/Rows';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
 import { formatDate, formatTime } from '@/lib/dates';
 import { formatINR, formatRate, maskMobile } from '@/lib/format';
 import { useAdminCustomers, useAdminSummary, type AdminCustomerRow } from '@/services/admin';
@@ -28,7 +28,10 @@ export default function AdminDashboard() {
   const shown = filter === 'overdue' ? customers.filter((c) => c.overdue > 0) : customers;
 
   return (
-    <Screen footer={<Button title="Back to customer app" variant="secondary" icon="arrow-back" onPress={() => router.back()} />}>
+    <Screen
+      title="Jeweller view"
+      footer={<Button title="Back to customer app" variant="secondary" icon="arrow-back" onPress={() => router.back()} />}
+    >
       <View style={styles.banner}>
         <Ionicons name="storefront-outline" size={22} color={colors.primary} />
         <AppText variant="small" color={colors.text} style={styles.flex}>
@@ -67,7 +70,12 @@ export default function AdminDashboard() {
             </View>
           ))}
         </View>
-        <Button title="Update today’s rate" icon="create-outline" onPress={() => router.push('/admin/rates')} style={styles.gapTop} />
+        <Button
+          title="Update today’s rate"
+          icon="create-outline"
+          onPress={() => router.push('/admin/rates')}
+          style={styles.gapTop}
+        />
       </Card>
 
       <Card style={styles.section}>
@@ -195,8 +203,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...hardEdge,
   },
   section: { marginTop: space.lg },
   rowBetween: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.sm },
@@ -211,8 +218,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...hardEdge,
     gap: 2,
   },
   customerYou: { borderColor: colors.accent },

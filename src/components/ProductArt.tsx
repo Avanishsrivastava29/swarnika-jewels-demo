@@ -174,7 +174,11 @@ function Necklace({ v, m }: { v: number; m: Metal }) {
         strokeWidth={1.2}
       />
       <Path d={`M60 ${top + 9} V${top + 36}`} stroke={m.dark} strokeWidth={0.9} />
-      <Path d={`M60 ${top + 18} L54 ${top + 14} M60 ${top + 24} L66 ${top + 20} M60 ${top + 30} L55 ${top + 26}`} stroke={m.dark} strokeWidth={0.8} />
+      <Path
+        d={`M60 ${top + 18} L54 ${top + 14} M60 ${top + 24} L66 ${top + 20} M60 ${top + 30} L55 ${top + 26}`}
+        stroke={m.dark}
+        strokeWidth={0.8}
+      />
     </>
   );
 }
@@ -190,7 +194,12 @@ function Earrings({ v, m }: { v: number; m: Metal }) {
               <Circle cx={x} cy={30} r={6} fill={m.metal} stroke={m.dark} strokeWidth={1} />
               <Circle cx={x} cy={30} r={3} fill={RUBY} />
               <Line x1={x} y1={36} x2={x} y2={44} stroke={m.metal} strokeWidth={2} />
-              <Path d={`M${x - 17} 76 Q${x - 16} 46 ${x} 44 Q${x + 16} 46 ${x + 17} 76 Z`} fill={m.metal} stroke={m.dark} strokeWidth={1.2} />
+              <Path
+                d={`M${x - 17} 76 Q${x - 16} 46 ${x} 44 Q${x + 16} 46 ${x + 17} 76 Z`}
+                fill={m.metal}
+                stroke={m.dark}
+                strokeWidth={1.2}
+              />
               <Path d={`M${x - 18} 77 H${x + 18}`} stroke={m.dark} strokeWidth={3} strokeLinecap="round" />
               {[-6, 0, 6].map((dx) => (
                 <Circle key={dx} cx={x + dx} cy={dx === 0 ? 57 : 61} r={1.7} fill={m.light} />
@@ -382,7 +391,17 @@ function Coin({ v, m, caption }: { v: number; m: Metal; caption?: string }) {
     motif = (
       <>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
-          <Ellipse key={k} cx={60} cy={44} rx={4.2} ry={10} transform={`rotate(${k * 45} 60 55)`} fill={m.light} stroke={m.dark} strokeWidth={0.9} />
+          <Ellipse
+            key={k}
+            cx={60}
+            cy={44}
+            rx={4.2}
+            ry={10}
+            transform={`rotate(${k * 45} 60 55)`}
+            fill={m.light}
+            stroke={m.dark}
+            strokeWidth={0.9}
+          />
         ))}
         <Circle cx={60} cy={55} r={4.5} fill={m.metal} stroke={m.dark} strokeWidth={1} />
       </>
@@ -428,7 +447,13 @@ export function ProductArt({
 }) {
   const m = silver ? SILVER : GOLD;
   return (
-    <Svg width={size} height={size} viewBox="0 0 120 120" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 120 120"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {category === 'Rings' ? <Ring v={variant} m={m} /> : null}
       {category === 'Necklaces' ? <Necklace v={variant} m={m} /> : null}
       {category === 'Earrings' ? <Earrings v={variant} m={m} /> : null}

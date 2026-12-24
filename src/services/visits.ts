@@ -8,6 +8,7 @@ import { brand, type StoreLocation } from '@/config/brand';
 import { demoConfig } from '@/config/demo';
 import { addDays, formatDayMonth, formatWeekday, fromDayKey, toDayKey } from '@/lib/dates';
 import type { Booking } from '@/lib/types';
+import { isValidIndianMobile, isValidName } from '@/lib/validation';
 import { useAppStore } from '@/store/appStore';
 
 import { delay, nextCounter } from './internal';
@@ -50,12 +51,13 @@ export type SlotState = 'open' | 'full' | 'yours';
 export function useSlots(storeId: string, day: string): { slot: string; state: SlotState }[] {
   const bookings = useAppStore((s) => s.bookings);
   return useMemo(() => {
-    const storeIndex = Math.max(0, STORES.findIndex((s) => s.id === storeId));
+    const storeIndex = Math.max(
+      0,
+      STORES.findIndex((s) => s.id === storeId),
+    );
     const fullIndex = (fromDayKey(day).getDate() + storeIndex * 2) % demoConfig.visitSlots.length;
     return demoConfig.visitSlots.map((slot, i) => {
-      const yours = bookings.some(
-        (b) => b.status === 'confirmed' && b.storeId === storeId && b.day === day && b.slot === slot,
-      );
+      const yours = bookings.some((b) => b.status === 'confirmed' && b.storeId === storeId && b.day === day && b.slot === slot);
       return { slot, state: yours ? 'yours' : i === fullIndex ? 'full' : 'open' };
     });
   }, [bookings, storeId, day]);
@@ -69,8 +71,15 @@ export async function bookVisit(input: {
   slot: string;
   productId?: string;
   note: string;
+  /** Needed when booking without logging in */
+  guest?: { name: string; mobile: string };
 }): Promise<Booking> {
   if (!getStoreLocation(input.storeId)) throw new BookingError('Please choose a showroom.');
+  if (input.guest) {
+    if (!isValidName(input.guest.name)) throw new BookingError('Please enter your name, so the showroom knows whom to expect.');
+    if (!isValidIndianMobile(input.guest.mobile))
+      throw new BookingError('Enter a 10-digit mobile number starting with 6, 7, 8 or 9.');
+  }
   await delay(demoConfig.networkDelayMs);
   const n = nextCounter('booking');
   const booking: Booking = {
@@ -81,6 +90,8 @@ export async function bookVisit(input: {
     slot: input.slot,
     productId: input.productId,
     note: input.note.trim(),
+    guestName: input.guest?.name.trim(),
+    guestMobile: input.guest?.mobile,
     status: 'confirmed',
     createdAt: new Date().toISOString(),
   };

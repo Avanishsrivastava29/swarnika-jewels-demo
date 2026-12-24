@@ -15,7 +15,7 @@ import type { AppData } from '@/lib/types';
 export type AppState = AppData;
 
 const STORAGE_KEY = 'swarnika-demo-data';
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
 
 /**
  * Keeps the demo current: if the app is opened on a later day than the data was
@@ -31,10 +31,12 @@ export function rebaseDates(data: AppData, today: string): AppData {
     rates: { ...data.rates, updatedAt: shiftIso(data.rates.updatedAt, shift) },
     profile: {
       ...data.profile,
-      kyc: {
-        ...data.profile.kyc,
-        verifiedOn: data.profile.kyc.verifiedOn ? addDaysToKey(data.profile.kyc.verifiedOn, shift) : null,
-      },
+      documents: Object.fromEntries(
+        Object.entries(data.profile.documents).map(([type, doc]) => [
+          type,
+          doc ? { ...doc, addedOn: addDaysToKey(doc.addedOn, shift) } : doc,
+        ]),
+      ),
     },
     enrolments: data.enrolments.map((e) => ({
       ...e,
@@ -48,6 +50,8 @@ export function rebaseDates(data: AppData, today: string): AppData {
       createdAt: shiftIso(b.createdAt, shift),
     })),
     notifications: data.notifications.map((n) => ({ ...n, createdAt: shiftIso(n.createdAt, shift) })),
+    vouchers: data.vouchers.map((v) => ({ ...v, day: addDaysToKey(v.day, shift) })),
+    feedback: data.feedback.map((f) => ({ ...f, createdAt: shiftIso(f.createdAt, shift) })),
   };
 }
 
@@ -62,6 +66,8 @@ function pickData(state: AppState): AppData {
     wishlist: state.wishlist,
     bookings: state.bookings,
     notifications: state.notifications,
+    vouchers: state.vouchers,
+    feedback: state.feedback,
     counters: state.counters,
   };
 }

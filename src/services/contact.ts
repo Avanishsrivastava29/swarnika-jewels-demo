@@ -2,7 +2,7 @@
  * Contact service: WhatsApp enquiries and phone calls.
  * These hand over to other apps on the phone; nothing is sent by this app itself.
  */
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { brand } from '@/config/brand';
 import { formatGrams, formatINR } from '@/lib/format';
@@ -31,6 +31,42 @@ export async function callNumber(phone: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Opens the email app with the shop's care address. Returns false if it could not open. */
+export async function openEmail(address: string = brand.contact.email): Promise<boolean> {
+  try {
+    await Linking.openURL(`mailto:${address}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Opens the phone's maps app at a showroom. Returns false if it could not open. */
+export async function openDirections(store: {
+  name: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+}): Promise<boolean> {
+  const label = encodeURIComponent(`${brand.name}, ${store.name}, ${store.city}`);
+  const { latitude: lat, longitude: lng } = store;
+  const urls =
+    Platform.OS === 'ios'
+      ? [`maps:0,0?q=${label}&ll=${lat},${lng}`, `https://maps.apple.com/?q=${label}&ll=${lat},${lng}`]
+      : Platform.OS === 'android'
+        ? [`geo:${lat},${lng}?q=${lat},${lng}(${label})`, `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`]
+        : [`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`];
+  for (const url of urls) {
+    try {
+      await Linking.openURL(url);
+      return true;
+    } catch {
+      // try the next option
+    }
+  }
+  return false;
 }
 
 export function productEnquiryMessage(product: {

@@ -8,10 +8,7 @@ import { AppText } from './AppText';
 /** Small "Demo" label shown on the login, payment and receipt screens */
 export function DemoBadge({ onDark = false }: { onDark?: boolean }) {
   return (
-    <View
-      accessibilityLabel="Demo: no real money or messages"
-      style={[styles.demo, onDark ? styles.demoDark : null]}
-    >
+    <View accessibilityLabel="Demo: no real money or messages" style={[styles.demo, onDark ? styles.demoDark : null]}>
       <Ionicons name="flask-outline" size={14} color={onDark ? colors.accentOnPrimary : colors.warning} />
       <AppText variant="label" color={onDark ? colors.accentOnPrimary : colors.warning} style={styles.demoText}>
         Demo
@@ -82,7 +79,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.background,
+    borderColor: colors.surface,
   },
   countText: { fontSize: 11, lineHeight: 14 },
 });

@@ -7,9 +7,9 @@ import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/Illustrations';
-import { TabHeader } from '@/components/Misc';
+import { LoginGate } from '@/components/LoginGate';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
 import { currentValue, sumAmounts, sumGrams } from '@/lib/calculations';
 import { formatDate } from '@/lib/dates';
 import { formatGrams, formatINR, formatRate } from '@/lib/format';
@@ -17,7 +17,15 @@ import { methodLabel, useTransactions } from '@/services/payments';
 import { useRates } from '@/services/rates';
 import { useMyEnrolments } from '@/services/schemes';
 
-export default function Passbook() {
+export default function PassbookScreen() {
+  return (
+    <LoginGate title="Payment history">
+      <Passbook />
+    </LoginGate>
+  );
+}
+
+function Passbook() {
   const all = useTransactions();
   const enrolments = useMyEnrolments();
   const rates = useRates();
@@ -35,9 +43,7 @@ export default function Passbook() {
   }, {});
 
   return (
-    <Screen edges={['top', 'left', 'right']}>
-      <TabHeader title="Passbook" subtitle="Every payment, with the rate and grams it added." />
-
+    <Screen title="Payment history" subtitle="Every payment, with the rate and grams it added.">
       <Card tone="primary">
         <View style={styles.summary}>
           <SummaryItem label="Total paid" value={formatINR(totals.paid)} />
@@ -59,7 +65,9 @@ export default function Passbook() {
           {enrolments.map((e) => (
             <Chip
               key={e.enrolment.id}
-              label={(schemeCounts[e.scheme.id] ?? 0) > 1 ? `${e.scheme.name} · ${e.enrolment.accountNo.slice(-4)}` : e.scheme.name}
+              label={
+                (schemeCounts[e.scheme.id] ?? 0) > 1 ? `${e.scheme.name} · ${e.enrolment.accountNo.slice(-4)}` : e.scheme.name
+              }
               selected={filter === e.enrolment.id}
               onPress={() => setFilter(e.enrolment.id)}
             />
@@ -72,7 +80,13 @@ export default function Passbook() {
       </AppText>
 
       {list.length === 0 ? (
-        <EmptyState icon="book-outline" title="No payments yet" body="Your instalments will appear here once you pay." action="See schemes" onAction={() => router.navigate('/schemes')} />
+        <EmptyState
+          icon="book-outline"
+          title="No payments yet"
+          body="Your instalments will appear here once you pay."
+          action="See schemes"
+          onAction={() => router.navigate('/schemes')}
+        />
       ) : (
         <View style={styles.list}>
           {list.map((t) => (
@@ -132,15 +146,14 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(230,198,142,0.35)',
     gap: 2,
   },
-  bleed: { marginHorizontal: -space.lg, marginTop: space.lg },
-  chips: { paddingHorizontal: space.lg, gap: space.sm },
+  bleed: { marginHorizontal: -space.xl, marginTop: space.lg },
+  chips: { paddingHorizontal: space.xl, gap: space.sm, paddingBottom: 4 },
   count: { marginTop: space.lg, marginBottom: space.sm },
   list: { gap: space.sm },
   row: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...hardEdge,
     padding: space.lg,
     gap: space.sm,
   },

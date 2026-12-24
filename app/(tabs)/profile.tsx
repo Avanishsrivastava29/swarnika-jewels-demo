@@ -1,47 +1,45 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import type { ComponentProps, ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { StatusPill } from '@/components/Badges';
+import { CountBadge } from '@/components/Badges';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { confirmAction } from '@/components/dialogs';
-import { Avatar, TabHeader } from '@/components/Misc';
+import { confirmAction, showMessage } from '@/components/dialogs';
+import { goToLogin } from '@/components/navigation';
+import { Raised } from '@/components/Raised';
 import { Divider, ListRow, RowGroup } from '@/components/Rows';
 import { Screen } from '@/components/Screen';
 import { brand } from '@/config/brand';
 import { colors, space } from '@/config/theme';
-import { formatMobile, initials } from '@/lib/format';
-import { logout } from '@/services/auth';
+import { firstName } from '@/lib/format';
+import { logout, useIsLoggedIn } from '@/services/auth';
 import { resetDemoData } from '@/services/demo';
 import { useUnreadCount } from '@/services/notifications';
-import { useWishlist } from '@/services/products';
 import { useProfile } from '@/services/profile';
-import { useBookings, useStoreLocations } from '@/services/visits';
+import { useActiveVoucherCount } from '@/services/vouchers';
 
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+const SOCIAL_ICONS: Record<string, { icon: IconName; color: string }> = {
+  facebook: { icon: 'logo-facebook', color: '#1877F2' },
+  instagram: { icon: 'logo-instagram', color: '#C13584' },
+  youtube: { icon: 'logo-youtube', color: '#E62117' },
+};
+
+/** Profile tab. Guests see a login prompt and the public pages; customers also see their account. */
 export default function Profile() {
+  const loggedIn = useIsLoggedIn();
   const profile = useProfile();
-  const wishlist = useWishlist();
-  const bookings = useBookings();
   const unread = useUnreadCount();
-  const stores = useStoreLocations();
-  const upcoming = bookings.filter((b) => b.status === 'confirmed' && !b.isPast).length;
-
-  const onLogout = async () => {
-    const ok = await confirmAction({
-      title: 'Log out?',
-      message: 'Your savings and data stay safe on this phone. Log in again with your mobile number.',
-      confirmLabel: 'Log out',
-    });
-    if (!ok) return;
-    await logout();
-    router.replace('/login');
-  };
+  const vouchers = useActiveVoucherCount();
 
   const onReset = async () => {
     const ok = await confirmAction({
       title: 'Reset demo data?',
-      message: 'This restores the starting data: Priya’s scheme, rates, wishlist and notifications. Payments and bookings made in the demo are removed.',
+      message: 'This restores the starting data: Priya’s scheme with 6 instalments paid, the original rates and no bookings.',
       confirmLabel: 'Reset',
       destructive: true,
     });
@@ -50,86 +48,133 @@ export default function Profile() {
     router.replace('/');
   };
 
+  const onLogout = async () => {
+    const ok = await confirmAction({
+      title: 'Sign out?',
+      message: 'Your plans stay saved. You can keep browsing as a guest.',
+      confirmLabel: 'Sign out',
+    });
+    if (!ok) return;
+    await logout();
+  };
+
+  const row = (icon: IconName, title: string, onPress: () => void, extra?: { subtitle?: string; right?: ReactNode }) => (
+    <ListRow icon={icon} title={title} subtitle={extra?.subtitle} right={extra?.right} onPress={onPress} />
+  );
+
   return (
-    <Screen edges={['top', 'left', 'right']}>
-      <TabHeader title="Profile" />
+    <Screen edges={['top', 'left', 'right']} wash background="transparent">
+      <AppText variant="title" style={styles.hello} accessibilityRole="header">
+        Hi, {loggedIn ? firstName(profile.name) || 'there' : 'Guest'}
+      </AppText>
 
-      <Card onPress={() => router.push('/account/details')} accessibilityLabel="Edit personal details">
-        <View style={styles.person}>
-          <Avatar initials={initials(profile.name)} />
-          <View style={styles.flex}>
-            <AppText variant="heading">{profile.name}</AppText>
-            <AppText variant="body" color={colors.textMuted}>
-              {formatMobile(profile.mobile)}
-            </AppText>
-            <AppText variant="small">{profile.city}</AppText>
-          </View>
-        </View>
-      </Card>
+      {!loggedIn ? (
+        <Card style={styles.loginCard} contentStyle={styles.loginInner}>
+          <AppText variant="subheading">Log in to see your plans</AppText>
+          <AppText variant="small" color={colors.text}>
+            Join a savings plan, pay instalments and keep every receipt in one place.
+          </AppText>
+          <Button title="Login" onPress={() => goToLogin()} compact style={styles.loginButton} />
+        </Card>
+      ) : null}
 
-      <Label text="Account" />
       <RowGroup>
-        <ListRow icon="person-outline" title="Personal details" subtitle="Name, city and email" onPress={() => router.push('/account/details')} />
-        <Divider inset={68} />
-        <ListRow
-          icon="shield-checkmark-outline"
-          title="KYC status"
-          onPress={() => router.push('/account/kyc')}
-          right={
-            profile.kyc.status === 'verified' ? <StatusPill label="Verified" tone="success" /> : <StatusPill label="Pending" tone="warning" />
-          }
-        />
-        <Divider inset={68} />
-        <ListRow
-          icon="people-outline"
-          title="Nominee"
-          subtitle={`${profile.nominee.name} · ${profile.nominee.relation}`}
-          onPress={() => router.push('/account/nominee')}
-        />
+        {loggedIn ? (
+          <>
+            {row('person-circle-outline', 'My Profile', () => router.push('/account'))}
+            <Divider />
+            {row('albums-outline', 'My Plans', () => router.push('/my-plans'))}
+            <Divider />
+            {row('receipt-outline', 'Payment history', () => router.push('/passbook'))}
+            <Divider />
+            {row('ticket-outline', 'Vouchers', () => router.push('/account/vouchers'), {
+              right:
+                vouchers > 0 ? (
+                  <AppText variant="smallStrong" color={colors.primary}>
+                    {vouchers} active
+                  </AppText>
+                ) : undefined,
+            })}
+            <Divider />
+            {row('notifications-outline', 'Notifications', () => router.push('/notifications'), {
+              right:
+                unread > 0 ? (
+                  <View style={styles.badgeWrap}>
+                    <CountBadge count={unread} />
+                  </View>
+                ) : undefined,
+            })}
+            <Divider />
+          </>
+        ) : null}
+        {row('heart-outline', 'Wishlist', () => router.push('/account/wishlist'))}
+        <Divider />
+        {row('calendar-outline', 'Store visits', () => router.push('/account/bookings'))}
+        <Divider />
+        {row('document-text-outline', 'Terms and Policies', () => router.push('/account/terms'))}
+        <Divider />
+        {row('information-circle-outline', `About ${brand.name}`, () => router.push('/account/about'))}
+        <Divider />
+        {row('language-outline', 'Language', () => router.push('/account/language'), { subtitle: 'English' })}
+        {loggedIn ? (
+          <>
+            <Divider />
+            <ListRow icon="log-out-outline" title="Sign Out" onPress={onLogout} />
+          </>
+        ) : null}
       </RowGroup>
 
-      <Label text="Activity" />
-      <RowGroup>
-        <ListRow icon="heart-outline" title="Wishlist" value={String(wishlist.length)} onPress={() => router.push('/account/wishlist')} />
-        <Divider inset={68} />
-        <ListRow
-          icon="calendar-outline"
-          title="Store visits"
-          value={upcoming > 0 ? `${upcoming} upcoming` : undefined}
-          onPress={() => router.push('/account/bookings')}
+      <View style={styles.social}>
+        {brand.social.map((s) => {
+          const look = SOCIAL_ICONS[s.id] ?? { icon: 'globe-outline' as IconName, color: colors.text };
+          return (
+            <Pressable
+              key={s.id}
+              accessibilityRole="button"
+              accessibilityLabel={s.label}
+              onPress={() => showMessage(s.label, `In the real app this opens ${brand.name} on ${s.label}.`)}
+              style={styles.socialItem}
+            >
+              {({ pressed }) => (
+                <>
+                  <Raised radius={10} offset={2.5} pressed={pressed} contentStyle={styles.socialIcon}>
+                    <Ionicons name={look.icon} size={22} color={look.color} />
+                  </Raised>
+                  <AppText variant="small">{s.label}</AppText>
+                </>
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.rate}>
+        <Button
+          title="Rate This App"
+          variant="secondary"
+          small
+          onPress={() => showMessage('Rate this app', 'In the real app this opens the App Store or Google Play rating page.')}
         />
-        <Divider inset={68} />
+      </View>
+
+      <AppText variant="label" color={colors.text} style={styles.demoTitle}>
+        FOR THE DEMO
+      </AppText>
+      <RowGroup>
         <ListRow
-          icon="notifications-outline"
-          title="Notifications"
-          value={unread > 0 ? `${unread} new` : undefined}
-          onPress={() => router.push('/notifications')}
+          icon="storefront-outline"
+          title="View as jeweller"
+          subtitle="Totals, rate updates, cash payments"
+          onPress={() => router.push('/admin')}
         />
-      </RowGroup>
-
-      <Label text="Help" />
-      <RowGroup>
-        <ListRow icon="storefront-outline" title="Our showrooms" value={String(stores.length)} onPress={() => router.push('/account/stores')} />
-        <Divider inset={68} />
-        <ListRow icon="help-circle-outline" title="FAQs" onPress={() => router.push('/account/faqs')} />
-        <Divider inset={68} />
-        <ListRow icon="document-text-outline" title="Terms and conditions" onPress={() => router.push('/account/terms')} />
-      </RowGroup>
-
-      <Label text="For the jeweller" />
-      <Card tone="soft">
-        <AppText variant="subheading">See the shop owner’s side</AppText>
-        <AppText variant="small" style={styles.gapTop}>
-          Totals, today’s gold rate, customer list and cash payments. Changes show up in the customer app at once.
-        </AppText>
-        <Button title="View as jeweller" icon="storefront-outline" onPress={() => router.push('/admin')} style={styles.gapTopLarge} />
-      </Card>
-
-      <Label text="Demo" />
-      <RowGroup>
-        <ListRow icon="refresh-outline" title="Reset demo data" subtitle="Restore the starting data" danger onPress={onReset} showChevron={false} />
-        <Divider inset={68} />
-        <ListRow icon="log-out-outline" title="Log out" onPress={onLogout} showChevron={false} />
+        <Divider />
+        <ListRow
+          icon="refresh-outline"
+          title="Reset demo data"
+          subtitle="Start the demo again from the beginning"
+          danger
+          onPress={onReset}
+          showChevron={false}
+        />
       </RowGroup>
 
       <AppText variant="small" align="center" style={styles.version}>
@@ -139,19 +184,16 @@ export default function Profile() {
   );
 }
 
-function Label({ text }: { text: string }) {
-  return (
-    <AppText variant="label" style={styles.label} accessibilityRole="header">
-      {text}
-    </AppText>
-  );
-}
-
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  person: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  label: { marginTop: space.xl, marginBottom: space.sm, marginLeft: space.xs },
-  gapTop: { marginTop: space.xs },
-  gapTopLarge: { marginTop: space.lg },
-  version: { marginTop: space.xxl },
+  hello: { marginTop: space.md, marginBottom: space.lg },
+  loginCard: { marginBottom: space.lg },
+  loginInner: { gap: space.sm },
+  loginButton: { alignSelf: 'flex-start', marginTop: space.xs },
+  badgeWrap: { width: 28, height: 28 },
+  social: { flexDirection: 'row', justifyContent: 'center', gap: space.xxl, marginTop: space.xxl },
+  socialItem: { alignItems: 'center', gap: space.sm },
+  socialIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  rate: { alignItems: 'center', marginTop: space.xl },
+  demoTitle: { marginTop: space.xxl, marginBottom: space.xs, letterSpacing: 1 },
+  version: { marginTop: space.xl },
 });

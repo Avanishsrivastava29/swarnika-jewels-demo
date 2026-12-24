@@ -1,52 +1,67 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius, space } from '@/config/theme';
+
+import { Raised } from './Raised';
+
+type Tone = 'surface' | 'soft' | 'primary' | 'dark';
 
 type Props = {
   children: ReactNode;
   onPress?: () => void;
+  /** Outer layout (margins, flex) */
   style?: StyleProp<ViewStyle>;
-  /** Thin gold line along the top edge, for highlighted cards */
-  accentTop?: boolean;
+  /** Padding and layout inside the card */
+  contentStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
-  tone?: 'surface' | 'soft' | 'primary';
+  tone?: Tone;
+  /** Background colour, overriding the tone (plan cards use their own colour) */
+  background?: string;
+  /** Flat card: outline but no hard shadow */
+  flat?: boolean;
+  /** Kept for older screens; has no effect in this design */
+  accentTop?: boolean;
 };
 
-export function Card({ children, onPress, style, accentTop = false, accessibilityLabel, tone = 'surface' }: Props) {
-  const toneStyle = tone === 'primary' ? styles.primary : tone === 'soft' ? styles.soft : null;
-  const content = (
-    <>
-      {accentTop ? <View style={styles.accent} /> : null}
-      {children}
-    </>
-  );
+const backgrounds: Record<Tone, string> = {
+  surface: colors.surface,
+  soft: colors.surfaceAlt,
+  primary: colors.primary,
+  dark: '#1F1414',
+};
+
+/** Outlined card with the hard black shadow */
+export function Card({
+  children,
+  onPress,
+  style,
+  contentStyle,
+  accessibilityLabel,
+  tone = 'surface',
+  background,
+  flat = false,
+}: Props) {
+  const bg = background ?? backgrounds[tone];
+  const inner = [styles.content, contentStyle];
   if (onPress) {
     return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        onPress={onPress}
-        style={({ pressed }) => [styles.card, toneStyle, pressed ? styles.pressed : null, style]}
-      >
-        {content}
+      <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={style}>
+        {({ pressed }) => (
+          <Raised background={bg} pressed={pressed} offset={flat ? 0 : undefined} contentStyle={inner}>
+            {children}
+          </Raised>
+        )}
       </Pressable>
     );
   }
-  return <View style={[styles.card, toneStyle, style]}>{content}</View>;
+  return (
+    <Raised style={style} background={bg} offset={flat ? 0 : undefined} contentStyle={inner}>
+      {children}
+    </Raised>
+  );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.lg,
-    padding: space.lg,
-    overflow: 'hidden',
-  },
-  soft: { backgroundColor: colors.surfaceAlt, borderColor: colors.surfaceAlt },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pressed: { opacity: 0.88 },
-  accent: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, backgroundColor: colors.accent },
+  content: { padding: space.lg, borderRadius: radius.lg },
 });

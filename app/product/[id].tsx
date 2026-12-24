@@ -12,10 +12,13 @@ import { Note } from '@/components/Misc';
 import { ProductArt } from '@/components/ProductArt';
 import { productCaption } from '@/components/ProductCard';
 import { Divider, KeyValue, SectionHeader } from '@/components/Rows';
+import { Photo } from '@/components/Photo';
+import { Raised } from '@/components/Raised';
 import { Screen } from '@/components/Screen';
 import { colors, radius, space } from '@/config/theme';
 import { formatINR, formatRate } from '@/lib/format';
 import { openWhatsApp, productEnquiryMessage } from '@/services/contact';
+import { getProductPhoto } from '@/services/media';
 import { GST_PERCENT, toggleWishlist, useIsWishlisted, useProduct } from '@/services/products';
 
 export default function ProductPage() {
@@ -27,7 +30,13 @@ export default function ProductPage() {
   if (!product) {
     return (
       <Screen>
-        <EmptyState icon="diamond-outline" title="Design not found" body="This design is no longer in the catalogue." action="Back to shop" onAction={() => router.navigate('/shop')} />
+        <EmptyState
+          icon="diamond-outline"
+          title="Design not found"
+          body="This design is no longer in the catalogue."
+          action="Back to shop"
+          onAction={() => router.navigate('/shop')}
+        />
       </Screen>
     );
   }
@@ -65,20 +74,27 @@ export default function ProductPage() {
         </>
       }
     >
-      <Stack.Screen options={{ title: product.category, headerRight: () => heart }} />
+      <Stack.Screen options={{ headerRight: () => heart }} />
 
-      <View style={styles.art}>
-        <ProductArt
-          category={product.category}
-          variant={product.artVariant}
-          size={Math.min(width - 96, 240)}
-          silver={product.purity === 'Silver'}
-          caption={productCaption(product)}
-        />
-      </View>
+      <Raised background={colors.surfaceAlt} contentStyle={styles.art}>
+        <Photo source={getProductPhoto(product.id)} style={styles.photo} accessibilityLabel={product.name}>
+          <ProductArt
+            category={product.category}
+            variant={product.artVariant}
+            size={Math.min(width - 96, 240)}
+            silver={product.purity === 'Silver'}
+            caption={productCaption(product)}
+          />
+        </Photo>
+      </Raised>
 
       <View style={styles.titleBlock}>
-        <AppText variant="title">{product.name}</AppText>
+        <AppText variant="label" color={colors.primary}>
+          {product.category.toUpperCase()}
+        </AppText>
+        <AppText variant="title" accessibilityRole="header">
+          {product.name}
+        </AppText>
         <View style={styles.meta}>
           <StatusPill label={product.purity === 'Silver' ? 'Silver 999' : `${product.purity} gold`} tone="primary" />
           <AppText variant="body" color={colors.textMuted}>
@@ -106,8 +122,16 @@ export default function ProductPage() {
 
       <SectionHeader title="Price breakdown" />
       <Card>
-        <KeyValue label={metalLabel} hint={`${product.netWeight} g × ${formatRate(product.ratePerGram)}`} value={formatINR(product.price.goldValue)} />
-        <KeyValue label="Making charge" hint={`${product.makingChargePct}% of ${metalLabel.toLowerCase()}`} value={formatINR(product.price.makingCharge)} />
+        <KeyValue
+          label={metalLabel}
+          hint={`${product.netWeight} g × ${formatRate(product.ratePerGram)}`}
+          value={formatINR(product.price.goldValue)}
+        />
+        <KeyValue
+          label="Making charge"
+          hint={`${product.makingChargePct}% of ${metalLabel.toLowerCase()}`}
+          value={formatINR(product.price.makingCharge)}
+        />
         <KeyValue label="Stone charge" value={formatINR(product.price.stoneCharge)} />
         <KeyValue label={`GST (${GST_PERCENT}%)`} value={formatINR(product.price.gst)} />
         <Divider />
@@ -131,13 +155,8 @@ export default function ProductPage() {
 
 const styles = StyleSheet.create({
   headerHeart: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  art: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: space.xl,
-  },
+  art: { alignItems: 'center', justifyContent: 'center', paddingVertical: space.xl, minHeight: 240 },
+  photo: { alignSelf: 'stretch', height: 300, marginVertical: -space.xl },
   titleBlock: { marginTop: space.lg, gap: space.sm },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' },
   price: { marginTop: space.sm },
@@ -150,7 +169,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.ink,
     marginTop: space.sm,
   },
   wishOn: { backgroundColor: colors.primarySoft },

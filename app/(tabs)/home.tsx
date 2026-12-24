@@ -1,212 +1,214 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { CountBadge } from '@/components/Badges';
 import { BrandLogo } from '@/components/BrandLogo';
-import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { showMessage } from '@/components/dialogs';
+import { DividerLabel, GoldBars, LaunchPromo, LoginBar, SchemesBanner, StoryCircle } from '@/components/HomeParts';
 import { IconButton } from '@/components/Inputs';
-import { openLink } from '@/components/navigation';
-import { RateChange } from '@/components/Misc';
+import { goToLogin, openLink } from '@/components/navigation';
 import { ProductCard } from '@/components/ProductCard';
 import { SectionHeader } from '@/components/Rows';
-import { ActiveSchemeCard, OfferCard } from '@/components/SchemeCards';
-import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
-import { useOffers } from '@/services/content';
-import { formatTime, greeting, todayKey } from '@/lib/dates';
+import { MyPlanCard, TrendingCard } from '@/components/SchemeCards';
+import { brand } from '@/config/brand';
+import { colors, fonts, space } from '@/config/theme';
+import { formatDate, formatTime, todayKey } from '@/lib/dates';
 import { firstName, formatINR } from '@/lib/format';
-import { callNumber } from '@/services/contact';
+import { useIsLoggedIn } from '@/services/auth';
+import { getLaunchPromo, markLaunchPromoShown, shouldShowLaunchPromo, useOffers } from '@/services/content';
 import { useUnreadCount } from '@/services/notifications';
-import { useFeaturedProducts } from '@/services/products';
+import { PRODUCT_CATEGORIES, useFeaturedProducts } from '@/services/products';
 import { useProfile } from '@/services/profile';
-import { PURITIES, purityLabel, useRates } from '@/services/rates';
+import { useRates } from '@/services/rates';
 import { useMyEnrolments } from '@/services/schemes';
-import { useNearestStore } from '@/services/visits';
+
+/** Drawing used inside each collection circle */
+const STORY_ART: Record<string, number> = { Rings: 1, Necklaces: 0, Earrings: 0, Bangles: 2, Chains: 1, Coins: 0 };
 
 export default function Home() {
   const { width } = useWindowDimensions();
+  const loggedIn = useIsLoggedIn();
   const profile = useProfile();
   const rates = useRates();
   const enrolments = useMyEnrolments();
   const offers = useOffers();
-  const active = enrolments.filter((e) => !e.isMatured);
   const featured = useFeaturedProducts();
-  const store = useNearestStore();
   const unread = useUnreadCount();
   const today = todayKey();
-  const offerWidth = Math.min(340, width * 0.84);
+  const active = loggedIn ? enrolments.filter((e) => !e.isMatured) : [];
+  const trendWidth = Math.min(380, width - space.xl * 2 - 24);
+
+  const promo = getLaunchPromo();
+  const [promoVisible, setPromoVisible] = useState(false);
+  useEffect(() => {
+    // Shown once per launch, a moment after Home appears
+    if (!shouldShowLaunchPromo()) return;
+    const t = setTimeout(() => {
+      markLaunchPromoShown();
+      setPromoVisible(true);
+    }, 600);
+    return () => clearTimeout(t);
+  }, []);
+
+  const greetingName = loggedIn ? firstName(profile.name) || 'there' : `${brand.shortName} customer`;
 
   return (
-    <Screen edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
-        <BrandLogo size={44} />
-        <View style={styles.headerText}>
-          <AppText variant="small">{greeting()},</AppText>
-          <AppText variant="heading" numberOfLines={1}>
-            {firstName(profile.name) || 'there'}
+    <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <BrandLogo size={40} />
+          <AppText variant="subheading" style={styles.greeting} numberOfLines={1}>
+            Hi, {greetingName}
           </AppText>
-        </View>
-        <IconButton
-          icon="notifications-outline"
-          label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-          onPress={() => router.push('/notifications')}
-          badge={<CountBadge count={unread} />}
-        />
-      </View>
-
-      <Card accentTop onPress={() => router.push('/rates')} accessibilityLabel="Today's gold rate. Open rate chart and calculator.">
-        <View style={styles.rateHead}>
-          <View style={styles.flex}>
-            <AppText variant="subheading">Today’s gold rate</AppText>
-            <AppText variant="small">Per gram, from the showroom</AppText>
-          </View>
-          <View style={styles.inlineLink}>
-            <AppText variant="smallStrong" color={colors.primary}>
-              Chart
-            </AppText>
-            <Ionicons name="chevron-forward" size={16} color={colors.primary} />
-          </View>
-        </View>
-        <View style={styles.rateGrid}>
-          {PURITIES.map((p) => (
-            <View key={p} style={styles.rateCell}>
-              <AppText variant="label">{purityLabel(p)}</AppText>
-              <AppText variant="numberSmall">{formatINR(rates.today[p])}</AppText>
-              <RateChange amount={rates.change[p].amount} />
-            </View>
-          ))}
-        </View>
-        <View style={styles.updated}>
-          <Ionicons name="time-outline" size={16} color={colors.textMuted} />
-          <AppText variant="small">Updated today, {formatTime(rates.updatedAt)} · change from yesterday</AppText>
-        </View>
-      </Card>
-
-      <View style={styles.block}>
-        {active.length > 0 ? (
-          active.map((view) => (
-            <ActiveSchemeCard
-              key={view.enrolment.id}
-              view={view}
-              today={today}
-              onOpen={() => router.push({ pathname: '/my-scheme/[id]', params: { id: view.enrolment.id } })}
-              onPay={() => router.push({ pathname: '/pay', params: { enrolmentId: view.enrolment.id } })}
+          {loggedIn ? (
+            <IconButton
+              icon="notifications-outline"
+              label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+              onPress={() => router.push('/notifications')}
+              badge={<CountBadge count={unread} />}
             />
-          ))
-        ) : (
-          <Card tone="soft">
-            <AppText variant="heading">Start saving in gold</AppText>
-            <AppText variant="body" color={colors.textMuted} style={styles.gapTop}>
-              Pay a little every month and buy jewellery later with no making charge, up to 12%.
-            </AppText>
-            <Button title="See schemes" onPress={() => router.navigate('/schemes')} style={styles.gapTop} />
-          </Card>
-        )}
-      </View>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Language"
+            onPress={() => router.push('/account/language')}
+            hitSlop={6}
+            style={styles.translate}
+          >
+            <MaterialCommunityIcons name="translate" size={26} color={colors.ink} />
+          </Pressable>
+        </View>
 
-      <SectionHeader title="Offers" />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.carousel}
-        style={styles.bleed}
-        snapToInterval={offerWidth + space.md}
-        decelerationRate="fast"
-      >
-        {offers.map((offer) => (
-          <OfferCard key={offer.id} offer={offer} width={offerWidth} onPress={() => openLink(offer.link)} />
-        ))}
-      </ScrollView>
-
-      <SectionHeader title="Featured jewellery" action="See all" onAction={() => router.navigate('/shop')} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel} style={styles.bleed}>
-        {featured.map((p) => (
-          <ProductCard
-            key={p.id}
-            product={p}
-            width={168}
-            onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } })}
-          />
-        ))}
-      </ScrollView>
-
-      <SectionHeader title="Your nearest showroom" action="All" onAction={() => router.push('/account/stores')} />
-      <Card>
-        <View style={styles.storeHead}>
-          <View style={styles.storeIcon}>
-            <Ionicons name="storefront-outline" size={22} color={colors.primary} />
-          </View>
+        <Card
+          onPress={() => router.push('/rates')}
+          accessibilityLabel="Gold rate. Open rate chart."
+          contentStyle={styles.rateCard}
+        >
           <View style={styles.flex}>
-            <AppText variant="subheading">{store.name}</AppText>
-            <AppText variant="small">{store.city}</AppText>
+            <AppText variant="subheading">Gold Rate</AppText>
+            <View style={styles.rateRow}>
+              <View style={styles.ratePair}>
+                <AppText style={styles.rate}>{formatINR(rates.today['22K'])}</AppText>
+                <AppText variant="smallStrong"> (22K)</AppText>
+              </View>
+              <View style={styles.rateDivider} />
+              <View style={styles.ratePair}>
+                <AppText style={styles.rate}>{formatINR(rates.today['18K'])}</AppText>
+                <AppText variant="smallStrong"> (18K)</AppText>
+              </View>
+            </View>
+            <AppText variant="small">
+              Updated at {formatTime(rates.updatedAt)} on {formatDate(rates.updatedAt)}
+            </AppText>
           </View>
-        </View>
-        <AppText variant="body" style={styles.gapTop}>
-          {store.address}
-        </AppText>
-        <AppText variant="small" style={styles.gapTopSmall}>
-          {store.hours}
-        </AppText>
-        <View style={styles.storeActions}>
-          <Button
-            title="Call"
-            variant="secondary"
-            icon="call-outline"
-            compact
-            style={styles.callButton}
-            onPress={async () => {
-              const ok = await callNumber(store.phone);
-              if (!ok) showMessage('Call the showroom', `${store.name}: ${store.phone} (demo number)`);
-            }}
-          />
-          <Button
-            title="Book a visit"
-            icon="calendar-outline"
-            compact
-            style={styles.flex}
-            onPress={() => router.push({ pathname: '/visit', params: { storeId: store.id } })}
-          />
-        </View>
-      </Card>
-    </Screen>
+          <GoldBars size={54} />
+        </Card>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.stories}
+          style={styles.storiesWrap}
+        >
+          {PRODUCT_CATEGORIES.map((c) => (
+            <StoryCircle
+              key={c}
+              category={c}
+              variant={STORY_ART[c] ?? 0}
+              label={c}
+              onPress={() => router.push({ pathname: '/story/[category]', params: { category: c } })}
+            />
+          ))}
+        </ScrollView>
+
+        <SchemesBanner onPress={() => router.push('/plans')} />
+
+        {active.length > 0 ? (
+          <>
+            <SectionHeader title="My Plans" action="See all" onAction={() => router.push('/my-plans')} />
+            <View style={styles.list}>
+              {active.map((view) => (
+                <MyPlanCard
+                  key={view.enrolment.id}
+                  view={view}
+                  today={today}
+                  onOpen={() => router.push({ pathname: '/my-scheme/[id]', params: { id: view.enrolment.id } })}
+                  onPay={() => router.push({ pathname: '/pay', params: { enrolmentId: view.enrolment.id } })}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        <DividerLabel label="Trending" />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={trendWidth + space.md}
+          decelerationRate="fast"
+          contentContainerStyle={styles.trending}
+          style={styles.bleed}
+        >
+          {offers.map((offer) => (
+            <TrendingCard key={offer.id} offer={offer} width={trendWidth} onPress={() => openLink(offer.link)} />
+          ))}
+        </ScrollView>
+
+        <SectionHeader title="Featured designs" action="View all" onAction={() => router.push('/shop')} />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.trending}
+          style={styles.bleed}
+        >
+          {featured.map((p) => (
+            <ProductCard
+              key={p.id}
+              product={p}
+              width={168}
+              onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } })}
+            />
+          ))}
+        </ScrollView>
+      </ScrollView>
+
+      {!loggedIn ? <LoginBar onLogin={() => goToLogin()} /> : null}
+
+      <LaunchPromo
+        visible={promoVisible}
+        eyebrow={promo.eyebrow}
+        title={promo.title}
+        body={promo.body}
+        cta={promo.cta}
+        onClose={() => setPromoVisible(false)}
+        onCta={() => {
+          setPromoVisible(false);
+          openLink(promo.link);
+        }}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  callButton: { flexShrink: 0, paddingHorizontal: 18 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.lg },
-  headerText: { flex: 1 },
-  rateHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  inlineLink: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
-  rateGrid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, rowGap: space.md },
-  rateCell: { width: '50%', gap: 2, paddingRight: space.sm },
-  updated: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: space.md,
-    paddingTop: space.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  block: { marginTop: space.lg, gap: space.md },
-  gapTop: { marginTop: space.sm },
-  gapTopSmall: { marginTop: 2 },
-  bleed: { marginHorizontal: -space.lg },
-  carousel: { paddingHorizontal: space.lg, gap: space.md },
-  storeHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  storeIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  storeActions: { flexDirection: 'row', gap: space.sm, marginTop: space.lg },
+  root: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1, gap: 4 },
+  content: { paddingHorizontal: space.xl, paddingBottom: space.xxxl },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  greeting: { flex: 1, fontSize: 18 },
+  translate: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  rateCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  rateRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', rowGap: 2 },
+  ratePair: { flexDirection: 'row', alignItems: 'baseline' },
+  rate: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.primary },
+  rateDivider: { width: 1, height: 16, backgroundColor: colors.border, marginHorizontal: space.sm },
+  storiesWrap: { marginHorizontal: -space.xl, marginVertical: space.lg },
+  stories: { paddingHorizontal: space.lg, gap: space.xs },
+  list: { gap: space.md },
+  bleed: { marginHorizontal: -space.xl },
+  trending: { paddingHorizontal: space.xl, gap: space.md, paddingBottom: space.xs },
 });

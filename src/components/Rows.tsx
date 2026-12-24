@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius, space } from '@/config/theme';
 
 import { AppText } from './AppText';
+import { Raised } from './Raised';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -30,11 +31,7 @@ export function ListRow({
 }) {
   const body = (
     <>
-      {icon ? (
-        <View style={[styles.iconWrap, danger ? styles.iconDanger : null]}>
-          <Ionicons name={icon} size={22} color={danger ? colors.danger : colors.primary} />
-        </View>
-      ) : null}
+      {icon ? <Ionicons name={icon} size={22} color={danger ? colors.danger : colors.text} style={styles.icon} /> : null}
       <View style={styles.text}>
         <AppText variant="bodyStrong" color={danger ? colors.danger : colors.text}>
           {title}
@@ -47,7 +44,7 @@ export function ListRow({
         </AppText>
       ) : null}
       {right}
-      {onPress && showChevron ? <Ionicons name="chevron-forward" size={20} color={colors.textMuted} /> : null}
+      {onPress && showChevron ? <Ionicons name="chevron-forward" size={20} color={colors.text} /> : null}
     </>
   );
   if (!onPress) return <View style={styles.row}>{body}</View>;
@@ -63,9 +60,42 @@ export function ListRow({
   );
 }
 
-/** Groups rows in a bordered card with dividers */
+/** Groups plain rows; put <Divider /> between them */
 export function RowGroup({ children }: { children: ReactNode }) {
   return <View style={styles.group}>{children}</View>;
+}
+
+/** Row in an outlined card with a hard shadow: "Personal Details  >" */
+export function MenuCard({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  right,
+}: {
+  icon?: IconName;
+  title: string;
+  subtitle?: string;
+  onPress: () => void;
+  right?: ReactNode;
+}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title} onPress={onPress}>
+      {({ pressed }) => (
+        <Raised pressed={pressed} contentStyle={styles.menuCard}>
+          {icon ? <Ionicons name={icon} size={24} color={colors.text} /> : null}
+          <View style={styles.text}>
+            <AppText variant="bodyStrong" style={styles.menuTitle}>
+              {title}
+            </AppText>
+            {subtitle ? <AppText variant="small">{subtitle}</AppText> : null}
+          </View>
+          {right}
+          <Ionicons name="chevron-forward" size={22} color={colors.text} />
+        </Raised>
+      )}
+    </Pressable>
+  );
 }
 
 export function Divider({ inset = 0 }: { inset?: number }) {
@@ -133,33 +163,28 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 64,
+    minHeight: 62,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     paddingVertical: space.md,
-    paddingHorizontal: space.lg,
-    backgroundColor: colors.surface,
+    paddingHorizontal: space.xs,
   },
-  pressed: { backgroundColor: colors.primarySoft },
-  iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconDanger: { backgroundColor: colors.dangerSoft },
+  pressed: { backgroundColor: 'rgba(0,0,0,0.04)' },
+  icon: { width: 26 },
   text: { flex: 1, gap: 2 },
   value: { maxWidth: '40%' },
-  group: {
+  group: {},
+  menuCard: {
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    backgroundColor: colors.surface,
   },
+  menuTitle: { fontSize: 17 },
   divider: { height: 1, backgroundColor: colors.border },
   kv: {
     flexDirection: 'row',
@@ -175,7 +200,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: space.xxl,
+    marginTop: space.xl,
     marginBottom: space.md,
     gap: space.md,
   },

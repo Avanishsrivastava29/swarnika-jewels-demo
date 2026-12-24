@@ -1,14 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, space } from '@/config/theme';
+import { colors, fonts, radius, space } from '@/config/theme';
 import { formatINR } from '@/lib/format';
 import type { Product } from '@/lib/types';
+import { getProductPhoto } from '@/services/media';
 
 import { AppText } from './AppText';
+import { Photo } from './Photo';
+import { Raised } from './Raised';
 import { ProductArt } from './ProductArt';
 
-type CardProduct = Pick<Product, 'name' | 'category' | 'artVariant' | 'purity' | 'netWeight'> & {
+type CardProduct = Pick<Product, 'id' | 'name' | 'category' | 'artVariant' | 'purity' | 'netWeight'> & {
   price: { total: number };
 };
 
@@ -34,47 +37,47 @@ export function ProductCard({
       accessibilityRole="button"
       accessibilityLabel={`${product.name}, ${product.purity}, ${product.netWeight} grams, ${formatINR(product.price.total)}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, width ? { width } : styles.flex, pressed ? styles.pressed : null]}
+      style={width ? { width } : styles.flex}
     >
-      <View style={styles.art}>
-        <ProductArt
-          category={product.category}
-          variant={product.artVariant}
-          size={104}
-          silver={product.purity === 'Silver'}
-          caption={productCaption(product)}
-        />
-        {wishlisted ? (
-          <View style={styles.heart}>
-            <Ionicons name="heart" size={16} color={colors.primary} />
+      {({ pressed }) => (
+        <Raised pressed={pressed} contentStyle={styles.card}>
+          <View style={styles.art}>
+            <Photo source={getProductPhoto(product.id)} style={styles.photo}>
+              <ProductArt
+                category={product.category}
+                variant={product.artVariant}
+                size={104}
+                silver={product.purity === 'Silver'}
+                caption={productCaption(product)}
+              />
+            </Photo>
+            {wishlisted ? (
+              <View style={styles.heart}>
+                <Ionicons name="heart" size={16} color={colors.primary} />
+              </View>
+            ) : null}
           </View>
-        ) : null}
-      </View>
-      <View style={styles.body}>
-        <AppText variant="smallStrong" numberOfLines={2} style={styles.name}>
-          {product.name}
-        </AppText>
-        <AppText variant="small" numberOfLines={1}>
-          {product.purity} · {product.netWeight} g
-        </AppText>
-        <AppText variant="bodyStrong" color={colors.primary}>
-          {formatINR(product.price.total)}
-        </AppText>
-      </View>
+          <View style={styles.body}>
+            <AppText variant="smallStrong" numberOfLines={2} style={styles.name}>
+              {product.name}
+            </AppText>
+            <AppText variant="small" numberOfLines={1}>
+              {product.purity} · {product.netWeight} g
+            </AppText>
+            <AppText variant="bodyStrong" color={colors.primary} style={styles.price}>
+              {formatINR(product.price.total)}
+            </AppText>
+          </View>
+        </Raised>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-  },
+  card: { borderRadius: radius.lg },
+  price: { fontFamily: fonts.bold },
   flex: { flex: 1 },
-  pressed: { opacity: 0.85 },
   art: { backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm },
   heart: {
     position: 'absolute',
@@ -88,5 +91,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   body: { padding: space.md, gap: 2 },
+  photo: { alignSelf: 'stretch', height: 128, marginVertical: -space.sm },
   name: { minHeight: 42 },
 });

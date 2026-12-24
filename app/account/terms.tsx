@@ -8,7 +8,7 @@ import { useAppTerms } from '@/services/content';
 export default function Terms() {
   const sections = useAppTerms();
   return (
-    <Screen>
+    <Screen title="Terms and Policies">
       <View style={styles.list}>
         {sections.map((s) => (
           <View key={s.title} style={styles.section}>

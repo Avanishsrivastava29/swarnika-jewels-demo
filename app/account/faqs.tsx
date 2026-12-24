@@ -4,14 +4,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
 import { useFaqs } from '@/services/content';
 
 export default function Faqs() {
   const faqs = useFaqs();
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <Screen>
+    <Screen title="FAQs">
       <View style={styles.list}>
         {faqs.map((f, i) => {
           const expanded = open === i;
@@ -44,7 +44,7 @@ export default function Faqs() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { gap: space.sm },
-  item: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  item: { backgroundColor: colors.surface, borderRadius: radius.lg, ...hardEdge },
   question: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, minHeight: 60 },
   answer: { paddingHorizontal: space.lg, paddingBottom: space.lg },
 });

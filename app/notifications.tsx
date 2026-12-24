@@ -5,8 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { EmptyState } from '@/components/Illustrations';
 import { openLink } from '@/components/navigation';
+import { LoginGate } from '@/components/LoginGate';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, hardEdge, radius, space } from '@/config/theme';
 import { formatMoment } from '@/lib/dates';
 import type { AppNotification, NotificationType } from '@/lib/types';
 import {
@@ -24,7 +25,15 @@ const ICONS: Record<NotificationType, ComponentProps<typeof Ionicons>['name']> =
   offer: 'pricetag-outline',
 };
 
-export default function Notifications() {
+export default function NotificationsGate() {
+  return (
+    <LoginGate title="Notifications">
+      <Notifications />
+    </LoginGate>
+  );
+}
+
+function Notifications() {
   const list = useNotifications();
   const unread = useUnreadCount();
 
@@ -34,7 +43,7 @@ export default function Notifications() {
   };
 
   return (
-    <Screen>
+    <Screen title="Notifications">
       <View style={styles.summaryRow}>
         <AppText variant="small" style={styles.flex}>
           {unread > 0 ? `${unread} unread` : 'All caught up'}. Tap to open, press and hold to mark as unread.
@@ -50,7 +59,11 @@ export default function Notifications() {
       </View>
 
       {list.length === 0 ? (
-        <EmptyState icon="notifications-off-outline" title="No notifications" body="We will let you know about due dates, payments, rates and offers." />
+        <EmptyState
+          icon="notifications-off-outline"
+          title="No notifications"
+          body="We will let you know about due dates, payments, rates and offers."
+        />
       ) : (
         <View style={styles.list}>
           {list.map((n) => (
@@ -98,8 +111,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...hardEdge,
     backgroundColor: colors.surface,
   },
   unread: { backgroundColor: colors.accentSoft, borderColor: colors.accent },

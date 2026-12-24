@@ -110,3 +110,33 @@ export const APP_TERMS: { title: string; body: string }[] = [
     body: 'In the real app, your details are used only to manage your account and are never sold. You can ask us to delete your account at any time.',
   },
 ];
+
+/** "About us" page. Invented history for the demo; replace with the jeweller's own story. */
+export const ABOUT_PARAGRAPHS: string[] = [
+  'Swarnika Jewels began in 1998 as a small family showroom in Hazratganj, Lucknow. Our founders believed that buying gold should feel as trustworthy as visiting a family friend, and that belief still guides every counter we run.',
+  'Today we have showrooms in Lucknow, Varanasi and Kanpur. Every piece we sell is BIS hallmarked with a HUID number, and every bill shows the gold rate, weight, making charge and GST line by line.',
+  'Our savings plans began so that families could plan weddings and festivals without strain. A little every month, turned into grams at that day’s rate, adds up to the jewellery you have been dreaming of.',
+  'Thank you for trusting us with your gold. We look forward to welcoming you at a showroom near you.',
+];
+
+/** Languages offered in the language picker. The demo itself is in English. */
+export const LANGUAGES: { code: string; label: string; native: string }[] = [
+  { code: 'en', label: 'English', native: 'English' },
+  { code: 'hi', label: 'Hindi', native: 'हिन्दी' },
+  { code: 'ur', label: 'Urdu', native: 'اردو' },
+];
+
+/** Topics offered on the Customer care forms */
+export const FEEDBACK_TOPICS: Record<'suggestion' | 'issue', string[]> = {
+  suggestion: ['The app', 'Savings plans', 'Jewellery designs', 'Showroom service', 'Something else'],
+  issue: ['A payment', 'My plan or passbook', 'Login or OTP', 'A store visit', 'Something else'],
+};
+
+/** The pop-up shown once each time the app is opened */
+export const LAUNCH_PROMO = {
+  eyebrow: 'Before you buy jewellery,',
+  title: 'check today’s rate',
+  body: 'Every bill shows the gold rate, weight, making charge and GST, line by line.',
+  cta: 'See today’s rate',
+  link: { pathname: '/rates' },
+} as const;

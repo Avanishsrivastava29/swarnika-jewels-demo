@@ -4,7 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/cormorant-garamond": "^0.4.1",
-    "@expo-google-fonts/mukta": "^0.4.1",
+    "@expo-google-fonts/roboto": "^0.4.3",
     "@expo/metro-runtime": "~58.0.19",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -34,6 +34,7 @@
     "@types/react": "~19.3.0",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.18",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -46,7 +47,8 @@
     "icons": "node scripts/make-icons.js",
     "build:apk": "eas build --platform android --profile preview",
     "build:ios-simulator": "eas build --platform ios --profile ios-simulator",
-    "build:ios-device": "eas build --platform ios --profile preview"
+    "build:ios-device": "eas build --platform ios --profile preview",
+    "format": "prettier --write \"app/**/*.{ts,tsx}\" \"src/**/*.{ts,tsx}\" app.config.ts"
   },
   "private": true,
   "jest": {
