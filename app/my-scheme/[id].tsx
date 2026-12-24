@@ -1,0 +1,206 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/AppText';
+import { StatusPill, type PillTone } from '@/components/Badges';
+import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/Illustrations';
+import { Note } from '@/components/Misc';
+import { ProgressRing } from '@/components/Progress';
+import { Divider, KeyValue, SectionHeader } from '@/components/Rows';
+import { Screen } from '@/components/Screen';
+import { colors, radius, space } from '@/config/theme';
+import { bonusExample } from '@/lib/calculations';
+import { formatDate, formatDayMonth, relativeDay, todayKey } from '@/lib/dates';
+import { formatGrams, formatINR, formatRate } from '@/lib/format';
+import type { InstalmentRow, InstalmentStatus } from '@/lib/types';
+import { useRates } from '@/services/rates';
+import { useEnrolment } from '@/services/schemes';
+
+const STATUS: Record<InstalmentStatus, { label: string; tone: PillTone }> = {
+  paid: { label: 'Paid', tone: 'success' },
+  due: { label: 'Due', tone: 'warning' },
+  upcoming: { label: 'Upcoming', tone: 'neutral' },
+};
+
+export default function MyScheme() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const view = useEnrolment(id);
+  const rates = useRates();
+  const today = todayKey();
+
+  if (!view) {
+    return (
+      <Screen>
+        <EmptyState icon="wallet-outline" title="Scheme not found" body="This scheme account is not available." action="See schemes" onAction={() => router.navigate('/schemes')} />
+      </Screen>
+    );
+  }
+
+  const { totals, next, schedule, scheme, enrolment, instalments } = view;
+  const pay = () => router.push({ pathname: '/pay', params: { enrolmentId: enrolment.id } });
+
+  return (
+    <Screen footer={next ? <Button title={`Pay ${formatINR(next.amount)} now`} icon="arrow-forward-circle-outline" onPress={pay} /> : undefined}>
+      <Stack.Screen options={{ title: scheme.name }} />
+
+      <Card accentTop>
+        <View style={styles.top}>
+          <ProgressRing progress={totals.paidCount / instalments} size={132} strokeWidth={12}>
+            <AppText variant="number" maxFontSizeMultiplier={1.1}>
+              {totals.paidCount}
+            </AppText>
+            <AppText variant="small" maxFontSizeMultiplier={1.1}>
+              of {instalments} paid
+            </AppText>
+          </ProgressRing>
+          <View style={styles.topText}>
+            {view.isMatured ? <StatusPill label="Completed" tone="success" /> : <StatusPill label="Active" tone="primary" />}
+            <AppText variant="small">Account</AppText>
+            <AppText variant="bodyStrong">{enrolment.accountNo}</AppText>
+            <AppText variant="small">{formatINR(enrolment.monthlyAmount)} a month</AppText>
+          </View>
+        </View>
+
+        <View style={styles.grid}>
+          <Tile label="Total paid" value={formatINR(totals.totalPaid)} />
+          <Tile label="Total gold" value={formatGrams(totals.totalGrams)} />
+          <Tile label="Average rate" value={formatRate(totals.averageRate)} />
+          <Tile label="Maturity date" value={formatDate(view.maturityDay)} />
+        </View>
+
+        <Divider />
+        <View style={styles.valueRow}>
+          <KeyValue label="Current value" hint={`At today’s 22K rate of ${formatRate(rates.today['22K'])}`} value={formatINR(totals.currentValue)} emphasis />
+          {scheme.id === 'bonus-plus' ? (
+            <KeyValue label="Bonus at maturity" value={formatINR(bonusExample(enrolment.monthlyAmount, instalments).bonus)} valueColor={colors.success} />
+          ) : null}
+        </View>
+      </Card>
+
+      {next ? (
+        <Card tone="soft" style={styles.gapTop}>
+          <View style={styles.nextRow}>
+            <Ionicons name="calendar-outline" size={24} color={colors.primary} />
+            <View style={styles.flex}>
+              <AppText variant="bodyStrong">
+                Instalment {next.no} of {formatINR(next.amount)}
+              </AppText>
+              <AppText variant="small">
+                Due {formatDate(next.dueDay)} ({relativeDay(next.dueDay, today)})
+              </AppText>
+            </View>
+          </View>
+        </Card>
+      ) : (
+        <View style={styles.gapTop}>
+          <Note tone="success" icon="shield-checkmark-outline">
+            All {instalments} instalments are paid. Visit any showroom after {formatDate(view.maturityDay)} to buy your jewellery.
+          </Note>
+        </View>
+      )}
+
+      <SectionHeader title="Instalments" />
+      <View style={styles.list}>
+        {schedule.map((row) => (
+          <InstalmentItem key={row.no} row={row} />
+        ))}
+      </View>
+
+      <SectionHeader title="Nominee" />
+      <Card>
+        <AppText variant="bodyStrong">{enrolment.nominee.name}</AppText>
+        <AppText variant="small">{enrolment.nominee.relation}</AppText>
+      </Card>
+    </Screen>
+  );
+}
+
+function Tile({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.tile}>
+      <AppText variant="small">{label}</AppText>
+      <AppText variant="bodyStrong">{value}</AppText>
+    </View>
+  );
+}
+
+function InstalmentItem({ row }: { row: InstalmentRow }) {
+  const status = STATUS[row.status];
+  const t = row.transaction;
+  const content = (
+    <>
+      <View style={[styles.no, row.status === 'paid' ? styles.noPaid : row.status === 'due' ? styles.noDue : null]}>
+        {row.status === 'paid' ? (
+          <Ionicons name="checkmark" size={18} color={colors.textOnPrimary} />
+        ) : (
+          <AppText variant="smallStrong" color={row.status === 'due' ? colors.warning : colors.textMuted}>
+            {row.no}
+          </AppText>
+        )}
+      </View>
+      <View style={styles.flex}>
+        <AppText variant="bodyStrong">Instalment {row.no}</AppText>
+        {t ? (
+          <AppText variant="small">
+            Paid {formatDayMonth(t.paidAt)} · {formatRate(t.rate22k)} · +{formatGrams(t.grams)}
+          </AppText>
+        ) : (
+          <AppText variant="small">
+            {formatINR(row.amount)} · due {formatDate(row.dueDay)}
+          </AppText>
+        )}
+      </View>
+      <StatusPill label={status.label} tone={status.tone} />
+    </>
+  );
+  if (!t) return <View style={[styles.item, row.status === 'due' ? styles.itemDue : null]}>{content}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Instalment ${row.no}, paid. Open receipt.`}
+      onPress={() => router.push({ pathname: '/receipt/[id]', params: { id: t.id } })}
+      style={({ pressed }) => [styles.item, pressed ? styles.itemPressed : null]}
+    >
+      {content}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  gapTop: { marginTop: space.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.lg, flexWrap: 'wrap' },
+  topText: { flex: 1, minWidth: 140, gap: 2, alignItems: 'flex-start' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginVertical: space.lg, rowGap: space.md },
+  tile: { width: '50%', gap: 2, paddingRight: space.sm },
+  valueRow: { paddingTop: space.sm },
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  list: { gap: space.sm },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    minHeight: 64,
+  },
+  itemDue: { borderColor: colors.warning, backgroundColor: colors.warningSoft },
+  itemPressed: { backgroundColor: colors.primarySoft },
+  no: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noPaid: { backgroundColor: colors.success, borderColor: colors.success },
+  noDue: { borderColor: colors.warning },
+});
