@@ -195,10 +195,10 @@ function JoinFlow({ scheme }: { scheme: Scheme }) {
           </AppText>
 
           <View style={styles.group}>
-            <FieldLabel label="Preferred Installment Amount" required />
+            <FieldLabel label="Preferred instalment amount" required />
             <View style={styles.chips}>
               {presets.map((a) => (
-                <Chip key={a} label={String(a)} selected={amountChoice === a} onPress={() => setAmountChoice(a)} />
+                <Chip key={a} label={formatINR(a)} selected={amountChoice === a} onPress={() => setAmountChoice(a)} />
               ))}
               <Chip label="Other" selected={amountChoice === 'other'} onPress={() => setAmountChoice('other')} />
             </View>
@@ -218,7 +218,7 @@ function JoinFlow({ scheme }: { scheme: Scheme }) {
 
           <View style={styles.group}>
             <SelectField
-              label="Preferred Store"
+              label="Preferred store"
               required
               value={store ? `${store.name}, ${store.city}` : ''}
               placeholder="Choose a showroom"
@@ -257,7 +257,7 @@ function JoinFlow({ scheme }: { scheme: Scheme }) {
           </View>
 
           <TextField
-            label="Referral / Company Code (if any)"
+            label="Referral or company code (if any)"
             value={referral}
             onChangeText={(t) => setReferral(t.toUpperCase().slice(0, 12))}
             autoCapitalize="characters"

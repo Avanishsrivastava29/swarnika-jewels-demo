@@ -9,6 +9,8 @@ import { Raised } from './Raised';
 
 type FieldProps = Omit<TextInputProps, 'style'> & {
   label: string;
+  /** Keeps the label for screen readers only, when the field explains itself (search) */
+  hideLabel?: boolean;
   /** Shows a red * after the label */
   required?: boolean;
   error?: string | null;
@@ -36,12 +38,12 @@ export function FieldLabel({ label, required = false }: { label: string; require
 }
 
 /** Labelled text input in an outlined box with a hard shadow */
-export function TextField({ label, required, error, hint, prefix, leftIcon, right, ...input }: FieldProps) {
+export function TextField({ label, hideLabel, required, error, hint, prefix, leftIcon, right, ...input }: FieldProps) {
   const ref = useRef<TextInputInstance>(null);
   const readOnly = input.editable === false;
   return (
     <View style={styles.field}>
-      <FieldLabel label={label} required={required} />
+      {hideLabel ? null : <FieldLabel label={label} required={required} />}
       <Pressable onPress={() => ref.current?.focus()} accessible={false}>
         <Raised
           radius={radius.md}
@@ -56,6 +58,8 @@ export function TextField({ label, required, error, hint, prefix, leftIcon, righ
             </View>
           ) : null}
           <TextInput
+            cursorColor={colors.primary}
+            selectionColor={colors.primary}
             ref={ref}
             placeholderTextColor={PLACEHOLDER}
             accessibilityLabel={label}
@@ -189,10 +193,10 @@ export function Checkbox({
         {checked ? <Ionicons name="checkmark" size={18} color={colors.textOnPrimary} /> : null}
       </Pressable>
       <AppText variant="body" style={styles.flex} onPress={() => onChange(!checked)}>
-        {label}
+        {link ? `${label} ` : label}
         {link ? (
           <AppText variant="body" color={colors.primary} style={styles.link} onPress={link.onPress}>
-            {` ${link.text}`}
+            {link.text}
           </AppText>
         ) : null}
       </AppText>

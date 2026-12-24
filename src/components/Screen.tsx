@@ -64,6 +64,8 @@ export function Screen({
   const bodyEdges = footer ? edges.filter((e) => e !== 'bottom') : edges;
   // Screens without the top edge sit under a stack header, so the keyboard offset includes it.
   const keyboardOffset = edges.includes('top') ? 0 : 96;
+  // Tab screens have no header above them, so their title needs a little more room
+  const isTab = padded && edges.includes('top');
   const heading = title ? <TabHeader title={title} subtitle={subtitle} right={titleRight} /> : null;
   return (
     <SafeAreaView edges={bodyEdges} style={[styles.root, { backgroundColor: background }]}>
@@ -76,7 +78,7 @@ export function Screen({
         {scroll ? (
           <ScrollView
             style={styles.root}
-            contentContainerStyle={[padded ? styles.padded : null, styles.grow, contentStyle]}
+            contentContainerStyle={[padded ? styles.padded : null, isTab ? styles.tabTop : null, styles.grow, contentStyle]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -103,13 +105,16 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   grow: { flexGrow: 1 },
   padded: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxxl },
+  tabTop: { paddingTop: space.lg },
   wash: { ...StyleSheet.absoluteFill },
   footer: {
     paddingHorizontal: space.xl,
     paddingTop: space.md,
     paddingBottom: space.md,
     backgroundColor: colors.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#CFCACB',
     gap: space.md,
   },
-  footerClear: { backgroundColor: 'transparent' },
+  footerClear: { backgroundColor: 'transparent', borderTopWidth: 0 },
 });

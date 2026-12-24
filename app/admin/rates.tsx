@@ -119,7 +119,7 @@ export default function AdminRates() {
 const styles = StyleSheet.create({
   intro: { marginBottom: space.lg },
   form: { gap: space.lg },
-  fill: { alignSelf: 'flex-start', marginTop: space.xs },
+  fill: { alignSelf: 'flex-start', marginTop: space.xs, marginLeft: -space.lg },
   error: { marginTop: space.lg },
   note: { marginTop: space.lg },
 });

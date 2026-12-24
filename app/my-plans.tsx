@@ -38,6 +38,7 @@ export default function MyPlans() {
                 label={f.label}
                 selected={filter === f.value}
                 selectedTone="dark"
+                fill
                 onPress={() => setFilter(f.value)}
               />
             ))}
@@ -89,7 +90,7 @@ export default function MyPlans() {
 
 const styles = StyleSheet.create({
   current: { borderBottomWidth: 2, borderBottomColor: colors.ink, paddingBottom: 2 },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, justifyContent: 'center' },
+  filters: { flexDirection: 'row', gap: space.sm },
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.md, minHeight: 280 },
   emptyButton: { marginTop: space.sm },
   list: { gap: space.lg },

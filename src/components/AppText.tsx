@@ -12,7 +12,7 @@ type Props = TextProps & {
  * Text with the app's type scale. Font scaling is allowed (older customers often
  * enlarge text) but capped so layouts stay intact.
  */
-export function AppText({ variant = 'body', color, align, style, maxFontSizeMultiplier = 1.35, ...rest }: Props) {
+export function AppText({ variant = 'body', color, align, style, maxFontSizeMultiplier = 1.2, ...rest }: Props) {
   return (
     <Text
       {...rest}

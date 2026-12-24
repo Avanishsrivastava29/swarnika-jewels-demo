@@ -17,7 +17,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: brand.name,
   slug: 'swarnika-demo',
   scheme: 'swarnikademo',
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -28,6 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: 'com.example.swarnikademo',
+    versionCode: 2,
     adaptiveIcon: {
       backgroundColor: brand.colors.primary,
       foregroundImage: './assets/android-icon-foreground.png',

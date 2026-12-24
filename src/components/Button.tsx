@@ -47,7 +47,9 @@ export function Button({
 }: Props) {
   const p = palette[variant];
   const inactive = disabled || loading;
-  const bg = variant === 'primary' && inactive && !loading ? colors.primaryDisabled : p.bg;
+  // Not pressable yet: muted face and shadow
+  const off = variant === 'primary' && disabled && !loading;
+  const bg = off ? colors.primaryDisabled : p.bg;
   const size = small ? styles.small : compact ? styles.compact : styles.regular;
   const iconSize = small ? 15 : compact ? 17 : 20;
   return (
@@ -64,7 +66,8 @@ export function Button({
         <Raised
           radius={small ? radius.sm + 2 : radius.md}
           background={bg}
-          borderColor={inactive && variant === 'primary' && !loading ? colors.primaryDisabled : p.border}
+          borderColor={off ? colors.primaryDisabled : p.border}
+          shadowColor={off ? '#B9B4B5' : undefined}
           offset={p.shadow ? (small ? 2.5 : undefined) : 0}
           pressed={pressed}
           contentStyle={[styles.box, size, !p.shadow && pressed ? styles.flatPressed : null]}
@@ -77,7 +80,11 @@ export function Button({
               <AppText
                 color={p.fg}
                 align="center"
-                numberOfLines={2}
+                // One line that shrinks to fit: with large system text a word must never split
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                maxFontSizeMultiplier={1.12}
                 style={[styles.label, compact ? styles.labelCompact : null, small ? styles.labelSmall : null]}
               >
                 {title}
@@ -92,12 +99,12 @@ export function Button({
 
 const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center' },
-  regular: { minHeight: tapTarget, paddingHorizontal: space.xl, paddingVertical: space.sm },
-  compact: { minHeight: 42, paddingHorizontal: space.lg, paddingVertical: 6 },
-  small: { minHeight: 34, paddingHorizontal: space.md, paddingVertical: 4 },
+  regular: { minHeight: tapTarget, paddingHorizontal: space.md, paddingVertical: space.sm },
+  compact: { minHeight: 40, paddingHorizontal: space.lg, paddingVertical: 6 },
+  small: { minHeight: 32, paddingHorizontal: 14, paddingVertical: 4 },
   flatPressed: { backgroundColor: colors.primarySoft },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexShrink: 1 },
-  label: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, flexShrink: 1 },
+  label: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, flexShrink: 1 },
   labelCompact: { fontSize: 15, lineHeight: 20 },
   labelSmall: { fontSize: 13, lineHeight: 17 },
 });

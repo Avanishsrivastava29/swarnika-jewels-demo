@@ -102,7 +102,7 @@ export function Divider({ inset = 0 }: { inset?: number }) {
   return <View style={[styles.divider, { marginLeft: inset }]} />;
 }
 
-/** Label on the left, value on the right; wraps cleanly on small phones */
+/** Label on the left, value on the right; either side wraps inside its own column */
 export function KeyValue({
   label,
   value,
@@ -182,20 +182,13 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
-    borderRadius: radius.lg,
   },
   menuTitle: { fontSize: 17 },
   divider: { height: 1, backgroundColor: colors.border },
-  kv: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: space.md,
-    paddingVertical: space.sm,
-    flexWrap: 'wrap',
-  },
-  kvLabel: { flexShrink: 1, flexGrow: 1, flexBasis: 96 },
-  kvValue: { flexShrink: 0, maxWidth: '100%' },
+  kv: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.sm },
+  // The label keeps its natural width up to just over half the row; the value takes the rest
+  kvLabel: { flexShrink: 0, maxWidth: '56%' },
+  kvValue: { flex: 1 },
   section: {
     flexDirection: 'row',
     alignItems: 'center',

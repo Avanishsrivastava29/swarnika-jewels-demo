@@ -17,25 +17,6 @@ import { formatRate } from '@/lib/format';
 
 type CategoryFilter = ProductCategory | 'All';
 
-const CATEGORY_ICONS: Record<
-  CategoryFilter,
-  | 'apps-outline'
-  | 'ellipse-outline'
-  | 'diamond-outline'
-  | 'water-outline'
-  | 'radio-button-off-outline'
-  | 'link-outline'
-  | 'disc-outline'
-> = {
-  All: 'apps-outline',
-  Rings: 'ellipse-outline',
-  Necklaces: 'diamond-outline',
-  Earrings: 'water-outline',
-  Bangles: 'radio-button-off-outline',
-  Chains: 'link-outline',
-  Coins: 'disc-outline',
-};
-
 function isCategory(value: string | undefined): value is ProductCategory {
   return !!value && (PRODUCT_CATEGORIES as string[]).includes(value);
 }
@@ -46,6 +27,8 @@ export default function Shop() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>(isCategory(params.category) ? params.category : 'All');
   const [sort, setSort] = useState<SortOption>('featured');
+  const [sorting, setSorting] = useState(false);
+  const sortLabel = SORT_OPTIONS.find((o) => o.id === sort)?.label ?? '';
   const products = useProducts({ query, category, sort });
   const rates = useRates();
 
@@ -63,7 +46,8 @@ export default function Shop() {
       subtitle={`Prices at today’s rate · 22K ${formatRate(rates.today['22K'])}`}
     >
       <TextField
-        label="Search"
+        label="Search designs"
+        hideLabel
         leftIcon="search"
         value={query}
         onChangeText={setQuery}
@@ -81,24 +65,43 @@ export default function Shop() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips}>
         {(['All', ...PRODUCT_CATEGORIES] as CategoryFilter[]).map((c) => (
-          <Chip key={c} label={c} icon={CATEGORY_ICONS[c]} selected={category === c} onPress={() => setCategory(c)} />
+          <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
         ))}
       </ScrollView>
 
-      <View style={styles.sortRow}>
-        <AppText variant="smallStrong">Sort</AppText>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortChips}>
-          {SORT_OPTIONS.map((o) => (
-            <Chip key={o.id} label={o.label} selected={sort === o.id} onPress={() => setSort(o.id)} />
-          ))}
-        </ScrollView>
+      <View style={styles.countRow}>
+        <AppText variant="small" style={styles.flex} numberOfLines={1}>
+          {products.length} {products.length === 1 ? 'design' : 'designs'}
+          {query ? ` matching “${query}”` : ''}
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Sort: ${sortLabel}`}
+          accessibilityState={{ expanded: sorting }}
+          onPress={() => setSorting((v) => !v)}
+          hitSlop={10}
+          style={styles.sortButton}
+        >
+          <Ionicons name="swap-vertical" size={17} color={colors.text} />
+          <AppText variant="smallStrong">{sortLabel}</AppText>
+          <Ionicons name={sorting ? 'chevron-up' : 'chevron-down'} size={15} color={colors.text} />
+        </Pressable>
       </View>
-
-      <AppText variant="small" style={styles.count}>
-        {products.length} {products.length === 1 ? 'design' : 'designs'}
-        {category !== 'All' ? ` in ${category}` : ''}
-        {query ? ` matching “${query}”` : ''}
-      </AppText>
+      {sorting ? (
+        <View style={styles.sortChips}>
+          {SORT_OPTIONS.map((o) => (
+            <Chip
+              key={o.id}
+              label={o.label}
+              selected={sort === o.id}
+              onPress={() => {
+                setSort(o.id);
+                setSorting(false);
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {products.length === 0 ? (
         <EmptyState
@@ -133,11 +136,18 @@ export default function Shop() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bleed: { marginHorizontal: -space.xl, marginTop: space.lg },
+  bleed: { marginHorizontal: -space.xl, marginTop: space.md },
   chips: { paddingHorizontal: space.xl, gap: space.sm, paddingBottom: 4 },
-  sortRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md },
-  sortChips: { gap: space.sm, paddingRight: space.lg },
-  count: { marginTop: space.lg, marginBottom: space.sm },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    marginTop: space.md,
+    marginBottom: space.sm,
+    minHeight: 32,
+  },
+  sortButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  sortChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.md },
   grid: { gap: space.md },
   gridRow: { flexDirection: 'row', gap: space.md },
 });

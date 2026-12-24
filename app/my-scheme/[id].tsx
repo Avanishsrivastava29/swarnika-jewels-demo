@@ -65,27 +65,31 @@ function MyScheme() {
     >
       <Card accentTop>
         <View style={styles.top}>
-          <ProgressRing progress={totals.paidCount / instalments} size={132} strokeWidth={12}>
+          <ProgressRing progress={totals.paidCount / instalments} size={116} strokeWidth={11} color={colors.primary}>
             <AppText variant="number" maxFontSizeMultiplier={1.1}>
               {totals.paidCount}
             </AppText>
-            <AppText variant="small" maxFontSizeMultiplier={1.1}>
+            <AppText variant="label" maxFontSizeMultiplier={1.1}>
               of {instalments} paid
             </AppText>
           </ProgressRing>
           <View style={styles.topText}>
-            {view.isMatured ? <StatusPill label="Completed" tone="success" /> : <StatusPill label="Active" tone="primary" />}
-            <AppText variant="small">Account</AppText>
-            <AppText variant="bodyStrong">{enrolment.accountNo}</AppText>
-            <AppText variant="small">{formatINR(enrolment.monthlyAmount)} a month</AppText>
+            <AppText variant="small">Gold saved</AppText>
+            <AppText variant="number" color={colors.primary} numberOfLines={1} adjustsFontSizeToFit>
+              {formatGrams(totals.totalGrams)}
+            </AppText>
+            <AppText variant="small" style={styles.topGap}>
+              Total paid
+            </AppText>
+            <AppText variant="numberSmall">{formatINR(totals.totalPaid)}</AppText>
           </View>
         </View>
 
         <View style={styles.grid}>
-          <Tile label="Total paid" value={formatINR(totals.totalPaid)} />
-          <Tile label="Total gold" value={formatGrams(totals.totalGrams)} />
+          <Tile label="Monthly" value={formatINR(enrolment.monthlyAmount)} />
+          <Tile label="Status" value={view.isMatured ? 'Matured' : 'Active'} />
           <Tile label="Average rate" value={formatRate(totals.averageRate)} />
-          <Tile label="Maturity date" value={formatDate(view.maturityDay)} />
+          <Tile label="Matures on" value={formatDate(view.maturityDay)} />
         </View>
 
         <Divider />
@@ -112,7 +116,7 @@ function MyScheme() {
             <Ionicons name="calendar-outline" size={24} color={colors.primary} />
             <View style={styles.flex}>
               <AppText variant="bodyStrong">
-                Instalment {next.no} of {formatINR(next.amount)}
+                Instalment {next.no} · {formatINR(next.amount)}
               </AppText>
               <AppText variant="small">
                 Due {formatDate(next.dueDay)} ({relativeDay(next.dueDay, today)})
@@ -198,8 +202,9 @@ function InstalmentItem({ row }: { row: InstalmentRow }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gapTop: { marginTop: space.md },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.lg, flexWrap: 'wrap' },
-  topText: { flex: 1, minWidth: 140, gap: 2, alignItems: 'flex-start' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
+  topText: { flex: 1 },
+  topGap: { marginTop: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginVertical: space.lg, rowGap: space.md },
   tile: { width: '50%', gap: 2, paddingRight: space.sm },
   valueRow: { paddingTop: space.sm },
@@ -221,7 +226,8 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    ...hardEdge,
+    borderWidth: 1.5,
+    borderColor: '#BDB7B8',
     alignItems: 'center',
     justifyContent: 'center',
   },

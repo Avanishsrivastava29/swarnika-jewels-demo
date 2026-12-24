@@ -88,7 +88,7 @@ export default function Care() {
           onPress={() => router.push({ pathname: '/care/[kind]', params: { kind: 'suggestion' } })}
         />
         <MenuCard
-          icon="person-add-outline"
+          icon="construct-outline"
           title="Issues/Assistance"
           onPress={() => router.push({ pathname: '/care/[kind]', params: { kind: 'issue' } })}
         />

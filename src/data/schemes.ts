@@ -13,7 +13,7 @@ export const SCHEMES: Scheme[] = [
     durationMonths: 11,
     durationLabel: '11 months',
     benefit: 'No making charge up to 12% on the grams saved',
-    cardLine: 'No making charge plan\n(11 instalments)',
+    cardLine: 'No making charge\n(11 instalments)',
     features: [
       { icon: 'making', label: 'No making charge up to 12%' },
       { icon: 'lock', label: 'Rate locked each month' },

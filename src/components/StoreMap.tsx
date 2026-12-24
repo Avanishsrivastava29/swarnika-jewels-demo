@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { colors, fonts } from '@/config/theme';
 import type { StoreLocation } from '@/services/visits';
@@ -9,14 +8,32 @@ import { AppText } from './AppText';
 
 /** Towns drawn for orientation (positions 0–1 across and down the map) */
 const TOWNS = [
-  { name: 'UNNAO', x: 0.33, y: 0.37 },
-  { name: 'RAE BARELI', x: 0.5, y: 0.52 },
-  { name: 'SULTANPUR', x: 0.72, y: 0.4 },
-  { name: 'PRAYAGRAJ', x: 0.55, y: 0.7 },
-  { name: 'JAUNPUR', x: 0.79, y: 0.6 },
-  { name: 'SITAPUR', x: 0.47, y: 0.14 },
-  { name: 'HARDOI', x: 0.25, y: 0.2 },
+  { name: 'Rae Bareli', x: 0.5, y: 0.52 },
+  { name: 'Sultanpur', x: 0.72, y: 0.4 },
+  { name: 'Prayagraj', x: 0.55, y: 0.7 },
+  { name: 'Jaunpur', x: 0.79, y: 0.6 },
+  { name: 'Sitapur', x: 0.47, y: 0.14 },
+  { name: 'Hardoi', x: 0.25, y: 0.2 },
 ];
+
+/** Width of the tappable area around a pin and its city name */
+const PIN_WIDTH = 96;
+
+/** Map pin with a white edge, so it stands out on the dark map. The tip is at the bottom centre. */
+function Pin({ size, selected }: { size: number; selected: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 48 48">
+      <Path
+        d="M24 46 C24 46 8 30.5 8 18.5 A16 16 0 0 1 40 18.5 C40 30.5 24 46 24 46 Z"
+        fill={selected ? colors.primary : '#FFFFFF'}
+        stroke={selected ? '#FFFFFF' : colors.primary}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <Circle cx="24" cy="18.5" r="5.5" fill={selected ? colors.accentOnPrimary : colors.primary} />
+    </Svg>
+  );
+}
 
 /**
  * A drawn map of the showroom cities, so the Stores tab works offline and needs no map key.
@@ -111,7 +128,7 @@ export function StoreMap({
         />
         {/* Town names */}
         {TOWNS.map((t) => (
-          <SvgText key={t.name} x={px(t.x)} y={py(t.y)} fontSize={10} fill="#8C9BB8" textAnchor="middle" letterSpacing={1}>
+          <SvgText key={t.name} x={px(t.x)} y={py(t.y)} fontSize={11} fontFamily={fonts.body} fill="#8E9DB9" textAnchor="middle">
             {t.name}
           </SvgText>
         ))}
@@ -128,12 +145,17 @@ export function StoreMap({
             accessibilityState={{ selected }}
             onPress={() => onSelect(s.id)}
             hitSlop={10}
-            style={[styles.pin, { left: px(s.mapX) - size / 2, top: py(s.mapY) - size }]}
+            style={[styles.pin, { left: px(s.mapX) - PIN_WIDTH / 2, top: py(s.mapY) - size }]}
           >
-            <Ionicons name="location" size={size} color={selected ? colors.primary : '#E04462'} />
+            <Pin size={size} selected={selected} />
             <View style={[styles.cityTag, selected ? styles.cityTagOn : null]}>
-              <AppText style={styles.cityText} color={selected ? colors.text : '#E7ECF5'}>
-                {s.city.toUpperCase()}
+              <AppText
+                variant="smallStrong"
+                color={selected ? colors.text : '#F2F5FA'}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.1}
+              >
+                {s.city}
               </AppText>
             </View>
           </Pressable>
@@ -144,8 +166,7 @@ export function StoreMap({
 }
 
 const styles = StyleSheet.create({
-  pin: { position: 'absolute', alignItems: 'center' },
-  cityTag: { marginTop: -2, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4 },
+  pin: { position: 'absolute', width: PIN_WIDTH, alignItems: 'center' },
+  cityTag: { marginTop: 1, paddingHorizontal: 8, paddingVertical: 1, borderRadius: 6 },
   cityTagOn: { backgroundColor: colors.surface },
-  cityText: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 1.2 },
 });

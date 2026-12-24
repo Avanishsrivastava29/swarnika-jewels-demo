@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   storeOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   bleed: { marginHorizontal: -space.xl },
-  days: { paddingHorizontal: space.lg, gap: space.sm },
+  days: { paddingHorizontal: space.xl, gap: space.sm },
   day: {
     width: 76,
     minHeight: 72,

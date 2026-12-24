@@ -65,15 +65,7 @@ export default function SchemeDetails() {
   const actionLabel = monthly ? 'Join Plan' : 'Enquire';
 
   return (
-    <Screen
-      footer={
-        <Button
-          title={monthly ? 'Join Plan' : 'Enquire on WhatsApp'}
-          icon={monthly ? undefined : 'logo-whatsapp'}
-          onPress={action}
-        />
-      }
-    >
+    <Screen>
       <Stack.Screen options={{ headerRight: () => <Button title={actionLabel} small onPress={action} /> }} />
 
       <AppText variant="display" accessibilityRole="header" style={styles.name}>
@@ -98,10 +90,11 @@ export default function SchemeDetails() {
         ))}
       </View>
 
-      <View style={styles.facts}>
-        <Fact icon="cash-outline" label="Instalment" value={scheme.instalmentLabel} />
-        <Fact icon="calendar-outline" label="Duration" value={scheme.durationLabel} />
-      </View>
+      <Card contentStyle={styles.facts}>
+        <KeyValue label={monthly ? 'Instalment' : 'To book'} value={scheme.instalmentLabel} />
+        <Divider />
+        <KeyValue label="Duration" value={scheme.durationLabel} />
+      </Card>
 
       <SectionHeader title="How it works" />
       <View style={styles.steps}>
@@ -122,7 +115,7 @@ export default function SchemeDetails() {
       <SectionHeader title="Example" />
       <ExampleCard example={example} />
 
-      <SectionHeader title="Terms And Conditions" />
+      <SectionHeader title="Terms and conditions" />
       <View style={styles.terms}>
         {scheme.terms.map((t, i) => (
           <View key={t} style={styles.term}>
@@ -151,17 +144,13 @@ export default function SchemeDetails() {
           Demo terms. Final terms are set by the jeweller.
         </Note>
       </View>
+      <Button
+        title={monthly ? `Join ${scheme.name}` : 'Enquire on WhatsApp'}
+        icon={monthly ? undefined : 'logo-whatsapp'}
+        onPress={action}
+        style={styles.gapTopLarge}
+      />
     </Screen>
-  );
-}
-
-function Fact({ icon, label, value }: { icon: 'cash-outline' | 'calendar-outline'; label: string; value: string }) {
-  return (
-    <Card style={styles.flex} contentStyle={styles.fact}>
-      <Ionicons name={icon} size={22} color={colors.primary} />
-      <AppText variant="small">{label}</AppText>
-      <AppText variant="bodyStrong">{value}</AppText>
-    </Card>
   );
 }
 
@@ -246,8 +235,7 @@ const styles = StyleSheet.create({
   bold: { fontFamily: fonts.bold },
   features: { flexDirection: 'row', justifyContent: 'space-around', gap: space.sm, marginTop: space.xxl, marginBottom: space.lg },
   feature: { flex: 1, alignItems: 'center', gap: space.sm, maxWidth: 120 },
-  facts: { flexDirection: 'row', gap: space.md, marginTop: space.md },
-  fact: { gap: 4 },
+  facts: { paddingVertical: space.sm },
   steps: { gap: space.md },
   step: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   stepNo: {

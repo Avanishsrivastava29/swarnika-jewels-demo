@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/AppText';
 import { showMessage } from '@/components/dialogs';
 import { Note } from '@/components/Misc';
 import { Divider, ListRow, RowGroup } from '@/components/Rows';
@@ -39,14 +38,10 @@ export default function Language() {
       <View style={styles.note}>
         <Note icon="flask-outline">Demo: the app is in English. Hindi and Urdu would be added for the real launch.</Note>
       </View>
-      <AppText variant="small" style={styles.small}>
-        Prices, rates and receipts always show numbers in the Indian format, whatever the language.
-      </AppText>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   note: { marginTop: space.xl },
-  small: { marginTop: space.lg },
 });

@@ -167,7 +167,7 @@ Start from a fresh state (Profile → Reset demo data, or a fresh install).
 | 0:40 | Back on Home, tap the **Necklaces** circle. Tap through the story, then **View this design**. | Collections as stories. Price breakdown: gold + making + stone + GST at today's rate. |
 | 1:00 | Tap **Schemes**. Open **Swarna Monthly**, then tap **Join Plan**. | Plans can be read by anyone; joining asks for login. |
 | 1:15 | Enter `98765 43210`, **Get OTP**, type `123456`, tap **Next** on Complete Your Profile. | Login returns straight to the plan being joined. |
-| 1:35 | Join flow: **Next** (profile), **Next** (Aadhaar already added), pick **2000**, tick the terms, **Continue**, **Pay ₹2,000**. | Identification, nominee, preferred store, first instalment at today's rate. |
+| 1:35 | Join flow: **Next** (profile), **Next** (Aadhaar already added), pick **₹2,000**, tick the terms, **Continue**, **Pay ₹2,000**. | Identification, nominee, preferred store, first instalment at today's rate. |
 | 2:00 | **View my scheme**, then back to Home. Pay Priya's **₹5,000** instalment from her plan card. | My Plans on Home; each payment adds grams at that day's rate. |
 | 2:20 | Open the **Stores** tab (pins, Call, Directions), then **Customer care**. | Showrooms on a map; WhatsApp, call, email and request forms. |
 | 2:35 | **Profile → View as jeweller.** **Update today's rate**: 22K `12350`, **Fill 24K and 18K**, **Publish**. Back to the customer app. | The owner's view. New rate everywhere at once; past instalments keep the rate they were bought at. |
@@ -194,6 +194,10 @@ scripts/make-icons.js  Icon generator for rebranding
 ```
 
 Screens only talk to `src/services/`, never to `src/data/` directly. Connecting a real backend later means changing the services, not the screens.
+
+### Checking the look on a phone
+
+Browsers and phones size boxes differently, so check layout changes on a phone or emulator, not only in the web preview. The shared outlined box (`src/components/Raised.tsx`) must take its size from its content: `flex` or `flexGrow` on it turns buttons into full-height bars on Android and iOS only (`Raised.test.tsx` guards this). Also check with large system text (Android: Settings → Display → Font size), which many older customers use.
 
 ### Gold and money rules (`src/lib/calculations.ts`, tested in `calculations.test.ts`)
 

@@ -1,3 +1,4 @@
+import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -35,13 +36,19 @@ export default function Rates() {
 
   return (
     <Screen padded={false}>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <View style={styles.updatedRow}>
+              <View style={styles.dot} />
+              <AppText variant="label" color={colors.text} maxFontSizeMultiplier={1.1}>
+                Updated at {formatTime(rates.updatedAt)} on {formatDate(rates.updatedAt)}
+              </AppText>
+            </View>
+          ),
+        }}
+      />
       <View style={styles.pad}>
-        <View style={styles.updatedRow}>
-          <View style={styles.dot} />
-          <AppText variant="label" color={colors.text}>
-            Updated at {formatTime(rates.updatedAt)} on {formatDate(rates.updatedAt)}
-          </AppText>
-        </View>
         <View style={styles.titleRow}>
           <AppText variant="title" accessibilityRole="header">
             Gold Rate
@@ -219,7 +226,7 @@ function Calculator() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   pad: { paddingHorizontal: space.xl },
-  updatedRow: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: space.xs },
+  updatedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger },
   titleRow: {
     flexDirection: 'row',

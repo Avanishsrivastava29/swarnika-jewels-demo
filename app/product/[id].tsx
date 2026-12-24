@@ -15,7 +15,7 @@ import { Divider, KeyValue, SectionHeader } from '@/components/Rows';
 import { Photo } from '@/components/Photo';
 import { Raised } from '@/components/Raised';
 import { Screen } from '@/components/Screen';
-import { colors, radius, space } from '@/config/theme';
+import { colors, space } from '@/config/theme';
 import { formatINR, formatRate } from '@/lib/format';
 import { openWhatsApp, productEnquiryMessage } from '@/services/contact';
 import { getProductPhoto } from '@/services/media';
@@ -63,15 +63,21 @@ export default function ProductPage() {
   return (
     <Screen
       footer={
-        <>
-          <Button title="Enquire on WhatsApp" icon="logo-whatsapp" onPress={enquire} />
+        <View style={styles.actions}>
           <Button
-            title="Book a store visit"
+            title="Book a visit"
             variant="secondary"
-            icon="calendar-outline"
             onPress={() => router.push({ pathname: '/visit', params: { productId: product.id } })}
+            style={styles.action}
           />
-        </>
+          <Button
+            title="WhatsApp"
+            accessibilityHint="Asks the showroom about this design"
+            icon="logo-whatsapp"
+            onPress={enquire}
+            style={styles.action}
+          />
+        </View>
       }
     >
       <Stack.Screen options={{ headerRight: () => heart }} />
@@ -89,9 +95,6 @@ export default function ProductPage() {
       </Raised>
 
       <View style={styles.titleBlock}>
-        <AppText variant="label" color={colors.primary}>
-          {product.category.toUpperCase()}
-        </AppText>
         <AppText variant="title" accessibilityRole="header">
           {product.name}
         </AppText>
@@ -105,19 +108,8 @@ export default function ProductPage() {
           {formatINR(product.price.total)}
         </AppText>
         <AppText variant="small">
-          At today’s {product.purity} rate of {formatRate(product.ratePerGram)}, including GST
+          Includes GST · {product.purity} at {formatRate(product.ratePerGram)}
         </AppText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ selected: wishlisted }}
-          onPress={() => toggleWishlist(product.id)}
-          style={({ pressed }) => [styles.wish, wishlisted ? styles.wishOn : null, pressed ? styles.wishPressed : null]}
-        >
-          <Ionicons name={wishlisted ? 'heart' : 'heart-outline'} size={20} color={colors.primary} />
-          <AppText variant="smallStrong" color={colors.primary}>
-            {wishlisted ? 'In your wishlist' : 'Save to wishlist'}
-          </AppText>
-        </Pressable>
       </View>
 
       <SectionHeader title="Price breakdown" />
@@ -155,25 +147,13 @@ export default function ProductPage() {
 
 const styles = StyleSheet.create({
   headerHeart: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  art: { alignItems: 'center', justifyContent: 'center', paddingVertical: space.xl, minHeight: 240 },
-  photo: { alignSelf: 'stretch', height: 300, marginVertical: -space.xl },
-  titleBlock: { marginTop: space.lg, gap: space.sm },
+  art: { alignItems: 'center', justifyContent: 'center', height: 316 },
+  photo: { ...StyleSheet.absoluteFill },
+  actions: { flexDirection: 'row', gap: space.md },
+  action: { flex: 1 },
+  titleBlock: { marginTop: space.lg, gap: 6 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' },
-  price: { marginTop: space.sm },
-  wish: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: space.sm,
-    minHeight: 44,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-    marginTop: space.sm,
-  },
-  wishOn: { backgroundColor: colors.primarySoft },
-  wishPressed: { opacity: 0.7 },
+  price: { marginTop: space.xs },
   details: { marginTop: space.md },
   note: { marginTop: space.lg },
 });

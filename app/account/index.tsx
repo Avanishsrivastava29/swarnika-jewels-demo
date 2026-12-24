@@ -34,13 +34,13 @@ export default function MyProfile() {
       <Screen title="Profile" titleRight={<Avatar initials={initials(profile.name)} size={48} />}>
         <View style={styles.cards}>
           <MenuCard
-            icon="chatbubble-outline"
+            icon="person-outline"
             title="Personal Details"
             subtitle={profile.name}
             onPress={() => router.push('/account/details')}
           />
           <MenuCard
-            icon="person-add-outline"
+            icon="home-outline"
             title="My Address"
             subtitle={
               profile.address.line1

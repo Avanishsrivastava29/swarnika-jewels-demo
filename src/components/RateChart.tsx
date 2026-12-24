@@ -11,7 +11,7 @@ import type { RatePoint } from '@/lib/types';
 import { AppText } from './AppText';
 import { Raised } from './Raised';
 
-const PAD_X = 6;
+const PAD_X = 16;
 const PAD_TOP = 24;
 const PAD_BOTTOM = 10;
 const LINE = '#E0AE2E';

@@ -178,14 +178,14 @@ export default function Profile() {
       </RowGroup>
 
       <AppText variant="small" align="center" style={styles.version}>
-        {brand.name} · demo app · version 1.0
+        {brand.name} · demo app · version 1.1
       </AppText>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hello: { marginTop: space.md, marginBottom: space.lg },
+  hello: { marginBottom: space.lg },
   loginCard: { marginBottom: space.lg },
   loginInner: { gap: space.sm },
   loginButton: { alignSelf: 'flex-start', marginTop: space.xs },

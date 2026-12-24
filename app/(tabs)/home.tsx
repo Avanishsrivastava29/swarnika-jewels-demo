@@ -41,6 +41,7 @@ export default function Home() {
   const today = todayKey();
   const active = loggedIn ? enrolments.filter((e) => !e.isMatured) : [];
   const trendWidth = Math.min(380, width - space.xl * 2 - 24);
+  const small = width < 350;
 
   const promo = getLaunchPromo();
   const [promoVisible, setPromoVisible] = useState(false);
@@ -61,7 +62,13 @@ export default function Home() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <BrandLogo size={40} />
-          <AppText variant="subheading" style={styles.greeting} numberOfLines={1}>
+          <AppText
+            variant="subheading"
+            style={[styles.greeting, small ? styles.greetingSmall : null]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.1}
+          >
             Hi, {greetingName}
           </AppText>
           {loggedIn ? (
@@ -88,24 +95,28 @@ export default function Home() {
           accessibilityLabel="Gold rate. Open rate chart."
           contentStyle={styles.rateCard}
         >
-          <View style={styles.flex}>
-            <AppText variant="subheading">Gold Rate</AppText>
+          <View style={styles.rateText}>
+            <AppText variant="subheading" maxFontSizeMultiplier={1.1}>
+              Gold Rate
+            </AppText>
             <View style={styles.rateRow}>
-              <View style={styles.ratePair}>
-                <AppText style={styles.rate}>{formatINR(rates.today['22K'])}</AppText>
-                <AppText variant="smallStrong"> (22K)</AppText>
-              </View>
-              <View style={styles.rateDivider} />
-              <View style={styles.ratePair}>
-                <AppText style={styles.rate}>{formatINR(rates.today['18K'])}</AppText>
-                <AppText variant="smallStrong"> (18K)</AppText>
-              </View>
+              <RatePair rate={rates.today['22K']} purity="22K" small={small} />
+              <View style={[styles.rateDivider, small ? styles.rateDividerSmall : null]} />
+              <RatePair rate={rates.today['18K']} purity="18K" small={small} />
             </View>
-            <AppText variant="small">
-              Updated at {formatTime(rates.updatedAt)} on {formatDate(rates.updatedAt)}
+            <AppText
+              variant="label"
+              style={[styles.updated, small ? styles.updatedSmall : null]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.1}
+            >
+              {small ? 'Updated' : 'Updated at'} {formatTime(rates.updatedAt)}
+              {small ? ', ' : ' on '}
+              {formatDate(rates.updatedAt)}
             </AppText>
           </View>
-          <GoldBars size={54} />
+          <GoldBars size={small ? 36 : 52} />
         </Card>
 
         <ScrollView
@@ -194,19 +205,36 @@ export default function Home() {
   );
 }
 
+/** "₹12,000 (22K)", kept on one line */
+function RatePair({ rate, purity, small }: { rate: number; purity: string; small: boolean }) {
+  return (
+    <AppText style={[styles.rate, small ? styles.rateSmall : null]} numberOfLines={1} maxFontSizeMultiplier={1.05}>
+      {formatINR(rate)}
+      <AppText variant="label" color={colors.text} maxFontSizeMultiplier={1.05} style={small ? styles.puritySmall : null}>
+        {` (${purity})`}
+      </AppText>
+    </AppText>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, gap: 4 },
+  rateText: { flex: 1, gap: 2 },
   content: { paddingHorizontal: space.xl, paddingBottom: space.xxxl },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   greeting: { flex: 1, fontSize: 18 },
   translate: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  rateCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  rateRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', rowGap: 2 },
-  ratePair: { flexDirection: 'row', alignItems: 'baseline' },
-  rate: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.primary },
-  rateDivider: { width: 1, height: 16, backgroundColor: colors.border, marginHorizontal: space.sm },
-  storiesWrap: { marginHorizontal: -space.xl, marginVertical: space.lg },
+  rateCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
+  rateRow: { flexDirection: 'row', alignItems: 'center' },
+  rate: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 24, color: colors.primary },
+  rateSmall: { fontSize: 14 },
+  puritySmall: { fontSize: 12 },
+  greetingSmall: { fontSize: 16 },
+  rateDividerSmall: { marginHorizontal: 6 },
+  updatedSmall: { fontSize: 12 },
+  rateDivider: { width: 1, height: 16, backgroundColor: colors.border, marginHorizontal: 10 },
+  updated: { fontFamily: fonts.body },
+  storiesWrap: { marginHorizontal: -space.xl, marginTop: space.lg, marginBottom: space.md },
   stories: { paddingHorizontal: space.lg, gap: space.xs },
   list: { gap: space.md },
   bleed: { marginHorizontal: -space.xl },

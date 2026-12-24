@@ -13,18 +13,24 @@ import { Photo } from './Photo';
 import { ProductArt } from './ProductArt';
 import { Raised } from './Raised';
 
-/** Three stacked gold bars with sparkles, for the Gold Rate card */
-export function GoldBars({ size = 64 }: { size?: number }) {
-  const bar = (x: number, y: number, key: string) => (
-    <Path
-      key={key}
-      d={`M${x + 4} ${y} H${x + 18} L${x + 22} ${y + 9} H${x} Z`}
-      fill="#F2B632"
-      stroke={colors.ink}
-      strokeWidth={1.4}
-      strokeLinejoin="round"
-    />
+/** One gold bar seen from the front: a trapezoid with a bright top edge */
+function Bar({ x, y }: { x: number; y: number }) {
+  return (
+    <>
+      <Path
+        d={`M${x + 3.5} ${y} H${x + 15.5} L${x + 19} ${y + 10} H${x} Z`}
+        fill="#F0B429"
+        stroke={colors.ink}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+      <Path d={`M${x + 5.5} ${y + 3} H${x + 11}`} stroke="#FFF0BD" strokeWidth={1.8} strokeLinecap="round" />
+    </>
   );
+}
+
+/** Pyramid of six gold bars with sparkles, for the Gold Rate card */
+export function GoldBars({ size = 52 }: { size?: number }) {
   return (
     <Svg
       width={size}
@@ -33,16 +39,16 @@ export function GoldBars({ size = 64 }: { size?: number }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {bar(9, 44, 'b1')}
-      {bar(33, 44, 'b2')}
-      {bar(21, 33, 'b3')}
-      {bar(15, 22, 'b4')}
-      {bar(27, 22, 'b5')}
-      <Path d="M14 46 H24 M38 46 H48 M26 35 H36 M20 24 H30 M32 24 H42" stroke="#FFE08A" strokeWidth={1.2} strokeLinecap="round" />
-      <Circle cx="18" cy="12" r="2.6" fill="none" stroke={colors.primary} strokeWidth={1.5} />
-      <Circle cx="46" cy="13" r="2.6" fill="none" stroke={colors.primary} strokeWidth={1.5} />
-      <Path d="M32 5 V11 M29 8 H35" stroke={colors.primary} strokeWidth={1.6} strokeLinecap="round" />
-      <Path d="M8 22 V26 M6 24 H10" stroke={colors.primary} strokeWidth={1.4} strokeLinecap="round" />
+      <Bar x={2} y={50} />
+      <Bar x={22.5} y={50} />
+      <Bar x={43} y={50} />
+      <Bar x={12.25} y={39} />
+      <Bar x={32.75} y={39} />
+      <Bar x={22.5} y={28} />
+      <Circle cx="25" cy="16" r="3" fill="none" stroke={colors.primary} strokeWidth={1.8} />
+      <Circle cx="47" cy="23" r="3" fill="none" stroke={colors.primary} strokeWidth={1.8} />
+      <Path d="M38 9 V16 M34.5 12.5 H41.5" stroke={colors.primary} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M15 24 V30 M12 27 H18" stroke={colors.primary} strokeWidth={1.8} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -92,33 +98,33 @@ export function StoryCircle({
   );
 }
 
-/** Big "Schemes" banner on Home */
+/**
+ * Big "Schemes" banner on Home. The title has the full width of the banner and a size taken
+ * from the screen width, so the word is never cut off, whatever the phone or text size.
+ */
 export function SchemesBanner({ onPress }: { onPress: () => void }) {
   const { width } = useWindowDimensions();
-  const narrow = width < 360;
-  const bannerPhoto = getBannerPhoto('schemes');
+  const titleSize = Math.round(Math.min(54, Math.max(40, width * 0.135)));
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Schemes. See our savings plans." onPress={onPress}>
       {({ pressed }) => (
-        <Raised background="#4A2416" radius={radius.lg} pressed={pressed} contentStyle={styles.banner}>
-          {bannerPhoto ? <Photo source={bannerPhoto} style={StyleSheet.absoluteFill} shade={0.48} /> : null}
-          <View style={[styles.bannerArt, narrow ? styles.bannerArtNarrow : null]}>
-            {bannerPhoto ? null : <ProductArt category="Necklaces" variant={1} size={narrow ? 92 : 120} />}
-          </View>
-          <View style={styles.bannerText}>
-            <AppText
-              style={[styles.bannerTitle, narrow ? styles.bannerTitleNarrow : null]}
-              color={colors.textOnPrimary}
-              numberOfLines={1}
-            >
-              Schemes
-            </AppText>
-            {narrow ? null : (
-              <AppText variant="small" color={colors.accentOnPrimary}>
-                Save a little every month
-              </AppText>
-            )}
-          </View>
+        <Raised background="#4A2416" pressed={pressed} contentStyle={styles.banner}>
+          <Photo source={getBannerPhoto('schemes')} style={StyleSheet.absoluteFill} shadeSide="right">
+            <View style={styles.bannerArt}>
+              <ProductArt category="Necklaces" variant={1} size={112} />
+            </View>
+          </Photo>
+          <AppText
+            style={{ fontFamily: fonts.serifSemi, fontSize: titleSize, lineHeight: Math.round(titleSize * 1.12) }}
+            color={colors.textOnPrimary}
+            align="right"
+            maxFontSizeMultiplier={1}
+          >
+            Schemes
+          </AppText>
+          <AppText variant="smallStrong" color={colors.accentOnPrimary} align="right" maxFontSizeMultiplier={1.1}>
+            Save a little every month
+          </AppText>
         </Raised>
       )}
     </Pressable>
@@ -222,12 +228,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   storyLabel: { fontFamily: fonts.boldItalic, fontSize: 13, lineHeight: 16, color: colors.text },
-  banner: { minHeight: 128, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md },
-  bannerArt: { width: 120, alignItems: 'center' },
-  bannerArtNarrow: { width: 92 },
-  bannerTitleNarrow: { fontSize: 38, lineHeight: 44 },
-  bannerText: { flex: 1, alignItems: 'flex-end', paddingRight: space.md },
-  bannerTitle: { fontFamily: fonts.serifSemi, fontSize: 48, lineHeight: 54 },
+  banner: { minHeight: 124, justifyContent: 'center', paddingHorizontal: space.xl, paddingVertical: space.md },
+  bannerArt: { position: 'absolute', left: space.md, top: 6 },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginVertical: space.md },
   dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
   dividerText: { paddingHorizontal: space.xs },
@@ -236,7 +238,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     paddingHorizontal: space.xl,
-    paddingVertical: space.lg,
+    paddingVertical: 14,
     backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,

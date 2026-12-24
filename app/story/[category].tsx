@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -66,10 +66,17 @@ export default function Story() {
     });
   }, [go, index, progress]);
 
-  useEffect(() => {
-    run();
-    return () => progress.stopAnimation();
-  }, [index, run, progress]);
+  // Runs only while the story is on top, so it can never close a screen opened over it
+  useFocusEffect(
+    useCallback(() => {
+      paused.current = false;
+      run();
+      return () => {
+        paused.current = true;
+        progress.stopAnimation();
+      };
+    }, [run, progress]),
+  );
 
   const pause = () => {
     paused.current = true;
@@ -119,12 +126,14 @@ export default function Story() {
       </View>
       <View style={styles.top}>
         <View style={styles.avatar}>
-          <ProductArt category={category} variant={0} size={30} />
+          <Photo source={getCollectionPhoto(category)} style={StyleSheet.absoluteFill}>
+            <ProductArt category={category} variant={0} size={30} />
+          </Photo>
         </View>
         <AppText variant="bodyStrong" color="#FFFFFF" style={styles.flex}>
-          {category.toUpperCase()}{' '}
+          {category}
           <AppText variant="small" color="rgba(255,255,255,0.8)">
-            {index + 1}/{slides.length}
+            {`  ${index + 1}/${slides.length}`}
           </AppText>
         </AppText>
         <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close story">
@@ -133,7 +142,9 @@ export default function Story() {
       </View>
 
       <View style={[styles.slide, { backgroundColor: SLIDE_COLOURS[index % SLIDE_COLOURS.length] }]}>
-        {photo ? <Photo source={photo} style={StyleSheet.absoluteFill} shade={0.25} accessibilityLabel={slide.name} /> : null}
+        {photo ? (
+          <Photo source={photo} style={StyleSheet.absoluteFill} shadeSide="bottom" accessibilityLabel={slide.name} />
+        ) : null}
         <View style={styles.art}>
           {photo ? null : (
             <ProductArt
@@ -150,7 +161,7 @@ export default function Story() {
             {slide.name.toUpperCase()}
           </AppText>
           <AppText style={styles.slidePrice} color="#FFFFFF" align="center">
-            {slide.purity} · {slide.netWeight} G · {formatINR(slide.price.total)}
+            {slide.purity} · {slide.netWeight} g · {formatINR(slide.price.total)}
           </AppText>
         </View>
         {/* Tap zones: left goes back, right goes forward; holding anywhere pauses */}
@@ -205,9 +216,9 @@ const styles = StyleSheet.create({
   },
   slide: { flex: 1, justifyContent: 'space-between' },
   art: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  caption: { paddingHorizontal: space.xl, paddingBottom: space.xxl, gap: space.sm },
-  slideName: { fontFamily: fonts.serifSemi, fontSize: 34, lineHeight: 38, letterSpacing: 2 },
-  slidePrice: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: 2 },
+  caption: { paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.xs },
+  slideName: { fontFamily: fonts.serifSemi, fontSize: 34, lineHeight: 38, letterSpacing: 1 },
+  slidePrice: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 24 },
   zones: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
   zone: { flex: 1 },
   actions: { flexDirection: 'row', gap: space.md, padding: space.md },

@@ -97,7 +97,7 @@ export default function Plans() {
         ))}
       </View>
       <AppText variant="small" align="center" style={styles.note}>
-        Plans available at all {city} showrooms. Terms are set by the jeweller.
+        Join in the app or at any of our showrooms
       </AppText>
     </Screen>
   );

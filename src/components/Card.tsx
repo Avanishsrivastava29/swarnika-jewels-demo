@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, space } from '@/config/theme';
+import { colors, space } from '@/config/theme';
 
 import { Raised } from './Raised';
 
@@ -63,5 +63,5 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.lg, borderRadius: radius.lg },
+  content: { padding: space.lg },
 });

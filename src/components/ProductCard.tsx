@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, fonts, radius, space } from '@/config/theme';
+import { colors, fonts, space } from '@/config/theme';
 import { formatINR } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { getProductPhoto } from '@/services/media';
@@ -40,7 +40,7 @@ export function ProductCard({
       style={width ? { width } : styles.flex}
     >
       {({ pressed }) => (
-        <Raised pressed={pressed} contentStyle={styles.card}>
+        <Raised pressed={pressed}>
           <View style={styles.art}>
             <Photo source={getProductPhoto(product.id)} style={styles.photo}>
               <ProductArt
@@ -57,15 +57,15 @@ export function ProductCard({
               </View>
             ) : null}
           </View>
-          <View style={styles.body}>
-            <AppText variant="smallStrong" numberOfLines={2} style={styles.name}>
+          <View style={[styles.body, width ? styles.bodyCarousel : null]}>
+            <AppText variant="bodyStrong" color={colors.primary} style={styles.price} numberOfLines={1}>
+              {formatINR(product.price.total)}
+            </AppText>
+            <AppText variant="smallStrong" numberOfLines={width ? 1 : 2}>
               {product.name}
             </AppText>
-            <AppText variant="small" numberOfLines={1}>
+            <AppText variant="label" numberOfLines={1} style={styles.meta}>
               {product.purity} · {product.netWeight} g
-            </AppText>
-            <AppText variant="bodyStrong" color={colors.primary} style={styles.price}>
-              {formatINR(product.price.total)}
             </AppText>
           </View>
         </Raised>
@@ -75,8 +75,8 @@ export function ProductCard({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg },
   price: { fontFamily: fonts.bold },
+  meta: { fontFamily: fonts.body },
   flex: { flex: 1 },
   art: { backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm },
   heart: {
@@ -90,7 +90,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  body: { padding: space.md, gap: 2 },
-  photo: { alignSelf: 'stretch', height: 128, marginVertical: -space.sm },
-  name: { minHeight: 42 },
+  // Room for a two-line name, so tiles in one row have the same height
+  body: { minHeight: 108, paddingHorizontal: space.md, paddingTop: 10, paddingBottom: space.md, gap: 2 },
+  bodyCarousel: { minHeight: 0 },
+  photo: { alignSelf: 'stretch', height: 132, marginVertical: -space.sm },
 });
